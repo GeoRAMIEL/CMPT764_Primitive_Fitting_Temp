@@ -2,7 +2,7 @@
 
 New primitive type for the CMPT464 project: a **low-degree SH star-domain primitive**, fitted one
 per part of PartField's part tree, with ResFit's occupancy loss and an adaptive, fitting-aware
-tree cut. Implements `../sh_primitive_idea_handoff.md`. All code here is ours. SuperFit is
+tree cut. Implements `../docs/sh_primitive_idea_handoff.md`. All code here is ours. SuperFit is
 **imported, never edited or copied**: point sampling + curvature weights, target meshing, the
 evaluation helpers. The ResFit loss is re-implemented (it needs our primitive), with the source
 lines cited in docstrings. `superfit/` is untouched.
