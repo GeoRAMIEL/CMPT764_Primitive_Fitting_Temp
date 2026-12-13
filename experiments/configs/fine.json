@@ -1,0 +1,8 @@
+{
+  "preset": "high_cost_mode",
+  "MPS_LEN_WEIGHT": -1e-4,
+  "MPS_MIN_IMPROVEMENT": 1e-4,
+  "EARLY_STOP_ITER": 3,
+  "LOSS_PRIMITIVE_COUNT_ALPHA": 5e-4,
+  "DECOMPOSE_CONFIG": {"min_part_size_ratio": 1e-4}
+}
