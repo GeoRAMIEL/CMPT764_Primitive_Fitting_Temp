@@ -94,20 +94,24 @@ def main():
     timing["segmentation_s"] = time.time() - t0  # ~0 when PartField outputs are cached
     t0 = time.time()
     shape = load_shape(a.obj, ResFitSampling())
+    # main path: part tree from PartField; alternative: geometric tree (2-means splits) for ablation
     tree = GeometricTree(shape) if a.geometric_only else PartFieldTree(pf_dir, shape)
     timing["targets_s"] = time.time() - t0
 
+    # build FitConfig (per-stage SH degree schedule, loss weights, etc.)
     cfg = fixed_degree_config(a.L, a.iters, band_keep_positive=not a.no_band_keep_positive,
                               lambda_smooth=a.lambda_smooth)
     t0 = time.time()
     report = {}
     if a.fixed_K is not None or a.init == "random":
+        # fit a fixed K-part cut (or random init) (not using adaptive split)
         nodes = tree.cut(a.fixed_K or a.start_K)
         parts = tree.parts(nodes)
         prims = (init_from_parts(parts, L=a.L) if a.init == "pca" else random_init(parts, L=a.L, seed=a.seed))
         prims, info = fit_parts(prims, parts, cfg)
         report = dict(final_nodes=nodes, part_iou=dict(zip(nodes, part_iou(prims, parts).tolist())))
     else:
+        # main path: adaptive split fitting
         start = [tree.root] if a.start_K == 1 else tree.cut(a.start_K)
         prims, nodes, report = adaptive_fit(tree, start, cfg, threshold=a.threshold, max_prims=a.max_prims,
                                             collapse=not a.no_collapse, cov_threshold=a.cov_threshold,
@@ -115,6 +119,7 @@ def main():
     timing["fit_s"] = time.time() - t0
 
     if a.refine:
+        # refine all primitives jointly against the whole shape
         t0 = time.time()
         parts = tree.parts(nodes)
         ev0, _ = eval_union(prims, shape.mesh)
@@ -127,6 +132,7 @@ def main():
         timing["refine_s"] = time.time() - t0
     timing["total_fit_s"] = time.time() - t_start
 
+    # evaluation, result saving, and summary.json
     t0 = time.time()
     ev, pred_mesh = eval_union(prims, shape.mesh)
     timing["eval_s"] = time.time() - t0
