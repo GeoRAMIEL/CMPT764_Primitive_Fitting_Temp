@@ -1,0 +1,9 @@
+[submodule "superfit"]
+	path = superfit
+	url = git@github.com:GeoRAMIEL/superfit.git
+	branch = feat/part_wise
+[submodule "PartField"]
+	path = PartField
+	url = git@github.com:nv-tlabs/PartField.git
+	branch = main
+	ignore = untracked

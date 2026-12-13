@@ -4,7 +4,7 @@ then evaluate the union of all part assemblies against the whole shape.
 Our code (CMPT464 project). Uses SuperFit (MIT, github.com/BardOfCodes/superfit) unmodified
 except for the "[partwise-dontcare]" hook (superfit/algos/care_mask.py + marked lines in
 optim/fast_opt.py and algos/eval_tools.py), and the part regions from our PartField pipeline
-(outputs/partfield_sdf/<shape>/, see PartField/partfield_sdf/README.md).
+(outputs/partfield_sdf/<shape>/, see part_sdf/partfield_sdf/README.md).
 
 Modes
   dontcare : a part's target is its part SDF; points inside the rest of the shape (the other
@@ -33,7 +33,7 @@ import torch as th
 import torch.nn.functional as F
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, os.path.join(ROOT, "PartField"))
+sys.path.insert(0, os.path.join(ROOT, "part_sdf"))
 
 import cubvh  # noqa: E402
 import geolipi.symbolic as gls  # noqa: E402

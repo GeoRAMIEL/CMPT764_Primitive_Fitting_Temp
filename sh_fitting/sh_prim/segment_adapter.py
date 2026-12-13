@@ -4,7 +4,7 @@
 (superfit.utils.mesh_preprocess.cd_based_process_mesh_to_sdf: normalized to SuperFit's frame,
 v_sf = s * (v_obj + t), watertight re-meshing), so metrics compare with outputs/superfit_default.
 
-`PartFieldTree` reads our PartField pipeline's output (PartField/partfield_sdf, see its README;
+`PartFieldTree` reads our PartField pipeline's output (part_sdf/partfield_sdf, see its README;
 outputs/partfield_sdf/<shape>/): tree.json (hierarchical merge tree, cuts[K]),
 leaf_voxel_labels.npz["final"] (interior leaf labels, 128^3 npz-frame node grid) and
 parts/node_XX.npz["sdf"] (per-node part SDF). Everything is resampled into SuperFit's frame:
@@ -52,7 +52,7 @@ def ensure_partfield(obj, npz, pf_root, name):
     if npz:
         cmd += ["--npz", os.path.abspath(npz)]
     print("[segment] running PartField:", " ".join(cmd), flush=True)
-    subprocess.run(cmd, cwd=os.path.join(ROOT, "PartField"), check=True)
+    subprocess.run(cmd, cwd=os.path.join(ROOT, "part_sdf"), check=True)
     return out
 
 
@@ -75,7 +75,7 @@ class PartFieldTree:
         t_sf, s_sf = np.asarray(shape.frame["t"], np.float32), shape.frame["s"]
         self.a = s_sf / sc
         self.b = th.tensor(s_sf * (c + t_sf), device=device)
-        sys.path.insert(0, os.path.join(ROOT, "PartField"))
+        sys.path.insert(0, os.path.join(ROOT, "part_sdf"))
         from partfield_sdf import volume as vol  # our PartField pipeline
         lab = np.load(f"{pf_dir}/leaf_voxel_labels.npz")["final"]
         self.labels = th.from_numpy(vol.extend_labels(lab).astype(np.int64)).to(device)
