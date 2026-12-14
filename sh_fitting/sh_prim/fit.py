@@ -38,6 +38,12 @@ import torch
 
 from .sh_primitive import SHPrimitives
 
+# Vertex count of the per-primitive meshes that `sample_pred_surface` samples (1280 faces).
+# 642 = 10 * 4^3 + 2, the icosphere count after 3 subdivisions; any count works with our Fibonacci
+# triangulation. Coarser than EXPORT_SPHERE_VERTICES on purpose: it runs at every resample, and its chord
+# error (~0.3% of the radius) is far below the +-0.025 jitter of the surface-adjacent points.
+PRED_SURFACE_SPHERE_VERTICES = 642
+
 
 @dataclass
 class FitConfig:
@@ -98,8 +104,8 @@ def _surf_loss(f, surf_in_part, w):
 
 def _smooth_reg(prims, power=1.0):
     """For p=1, measures how steeply log r changes from direction to direction (Dirichlet energy)"""
-    deg = prims.deg.float()
-    return ((deg * (deg + 1)) ** power * prims.coeffs() ** 2).sum(1)
+    deg = prims.coeff_degree.float()
+    return ((deg * (deg + 1)) ** power * prims.active_sh_coeffs() ** 2).sum(1)
 
 
 def _hard_iou(f, labels):
@@ -115,8 +121,7 @@ def _hard_iou(f, labels):
 def sample_pred_surface(prims, n):
     """n points on the union of the primitives' explicit surfaces 
     (area-weighted over all primitives -> larger primitives get more points)."""
-    # 642 vertices (1280 faces) comes from icosphere conventions. any n works (we use Fibonacci points)
-    vertices, faces = prims.explicit_vertices(642)
+    vertices, faces = prims.explicit_vertices(PRED_SURFACE_SPHERE_VERTICES)
     tri = vertices[:, faces]  # [K,F,3,3]
     area = 0.5 * torch.linalg.norm(torch.cross(tri[..., 1, :] - tri[..., 0, :], tri[..., 2, :] - tri[..., 0, :], dim=-1), dim=-1)
     area = area.reshape(-1)
@@ -132,9 +137,9 @@ class _Best:
     """Keeps the best iterate per primitive (by IoU on the training grid)."""
 
     def __init__(self, prims):
-        self.iou = torch.full((prims.K,), -1.0, device=prims.t.device)
+        self.iou = torch.full((prims.n_prims,), -1.0, device=prims.center.device)
         self.state = {n: p.detach().clone() for n, p in prims.named_parameters()}
-        self.degree = torch.full((prims.K,), prims.active_degree, device=prims.t.device)
+        self.degree = torch.full((prims.n_prims,), prims.active_degree, device=prims.center.device)
 
     def update(self, prims, iou):
         better = iou > self.iou + 1e-6
@@ -142,15 +147,15 @@ class _Best:
             self.iou = torch.where(better, iou, self.iou)
             for n, p in prims.named_parameters():
                 self.state[n][better] = p.detach()[better]
-            if "c" in self.state:  # store masked coefficients so degree is part of the state
-                self.state["c"][better] = prims.coeffs().detach()[better]
+            if "sh_coeffs" in self.state:  # store masked coefficients so degree is part of the state
+                self.state["sh_coeffs"][better] = prims.active_sh_coeffs().detach()[better]
             self.degree[better] = prims.active_degree
 
     def load_into_prims(self, prims):
         with torch.no_grad():
             for n, p in prims.named_parameters():
                 p.copy_(self.state[n])
-        prims.active_degree = prims.L
+        prims.active_degree = prims.max_degree
         return self.degree
 
 
@@ -162,7 +167,7 @@ def fit_parts(prims, parts, cfg: FitConfig, mode="parts"):
                   center-inside-part regularizer.
     Returns (prims, info)."""
     shape = parts.shape
-    dev = prims.t.device
+    dev = prims.center.device
     # schedule length = total iteration count, each element is the active SH degree for that iteration
     # (incremental, e.g., [1,1,1,2,2,3,3,...] for L=3)
     schedule = cfg.schedule()
@@ -181,11 +186,11 @@ def fit_parts(prims, parts, cfg: FitConfig, mode="parts"):
         surf_in_part = parts.member(surf_pts)
 
     # One Adam for all degree stages. Masked SH coefficients get zero gradients and stay at 0, but
-    # Adam's step counter is per tensor (all degrees share `prims.c`), so it keeps counting while they
+    # Adam's step counter is per tensor (all degrees share `prims.sh_coeffs`), so it keeps counting while they
     # are masked. When a degree is unlocked, its coefficients have m = v = 0 but are bias-corrected
     # with the large shared step count; v-hat is then too small and their first few dozen updates are
     # ~3-5x lr (more for later degrees). Kept as is: all reported results use this behaviour.
-    # Resetting optimizer.state[prims.c] at each degree change would give them normal lr-sized steps.
+    # Resetting optimizer.state[prims.sh_coeffs] at each degree change would give them normal lr-sized steps.
     optimizer = torch.optim.Adam(prims.parameters(), lr=cfg.lr)
 
     @torch.no_grad()
@@ -197,7 +202,7 @@ def fit_parts(prims, parts, cfg: FitConfig, mode="parts"):
         if union:
             f_eval = f_eval.min(0, keepdim=True).values
         iou = _hard_iou(f_eval, grid_labels)
-        return iou.expand(prims.K) if union else iou
+        return iou.expand(prims.n_prims) if union else iou
 
     # The input state is a candidate too (the in-loop evaluation runs after the step): otherwise a
     # refinement that never improves would return its first iterate instead of the Step-C input.
@@ -242,7 +247,7 @@ def fit_parts(prims, parts, cfg: FitConfig, mode="parts"):
         # regularizer 1: SH smoothness sum [l(l+1)]^p c_lm^2
         reg_smooth = _smooth_reg(prims, cfg.smooth_power).sum()
         # regularizer 2: center must stay inside its own part (star-shape assumption), in both modes
-        reg_center = torch.relu(parts.part_sdf_at(prims.t[:, None])[:, 0]).sum()
+        reg_center = torch.relu(parts.part_sdf_at(prims.center[:, None])[:, 0]).sum()
         total = loss + cfg.lambda_smooth * reg_smooth + cfg.lambda_center * reg_center
 
         # backward pass and optimization step

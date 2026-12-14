@@ -175,10 +175,10 @@ class PartFieldTree:
         mu = interior_pts.mean(0)
         _, _, V = th.linalg.svd(interior_pts - mu, full_matrices=False)
         proj = (interior_pts - mu) @ V[0]
-        c = th.stack([x[proj <= 0].mean(0), x[proj > 0].mean(0)])  # deterministic init along the major axis
+        c = th.stack([interior_pts[proj <= 0].mean(0), interior_pts[proj > 0].mean(0)])  # deterministic init along the major axis
         for _ in range(iters):
-            a = ((x[:, None] - c[None]) ** 2).sum(-1).argmin(1)
-            c = th.stack([x[a == j].mean(0) if (a == j).any() else c[j] for j in range(2)])
+            a = ((interior_pts[:, None] - c[None]) ** 2).sum(-1).argmin(1)
+            c = th.stack([interior_pts[a == j].mean(0) if (a == j).any() else c[j] for j in range(2)])
         n = c[1] - c[0]
         n = n / n.norm().clamp_min(1e-9)
         d = float(n @ (c[0] + c[1]) / 2)

@@ -6,7 +6,7 @@ adaptive per-part SH primitive fitting -> (optional) joint refinement -> SuperFi
   python run.py --shape dog --L 4 --refine --tag L4_refine
 
 Outputs (outputs/sh_fitting/<name>_<tag>/): summary.json (metrics, nodes, per-part IoU, timing),
-primitives.npz (t, R, s, c per primitive, in SuperFit's frame; frame in summary.json),
+primitives.npz (center, rotation, scale, sh_coeffs per primitive, in SuperFit's frame; frame in summary.json),
 full_mesh.obj (FlexiCubes mesh of the union, the one evaluated), primitive_XX.obj (explicit meshes),
 run.log.
 """
