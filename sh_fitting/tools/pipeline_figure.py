@@ -149,7 +149,7 @@ def main():
 
     def wrapped(prims, parts, cfg, mode="parts"):
         pr, info = orig_fit(prims, parts, cfg, mode)
-        rounds.append(dict(nodes=list(parts.node_ids), prims=pr.subset(list(range(pr.K)))))
+        rounds.append(dict(nodes=list(parts.node_ids), prims=pr.subset(list(range(pr.n_prims)))))
         return pr, info
 
     logs = []
@@ -174,7 +174,7 @@ def main():
         r["n_split"] = sum(not ok for ok in r_ok)
         r["worst"] = min(fitted[n]["iou"] for n in r["nodes"])
         accepted_prims = accepted_prims + [m for m, ok in zip(meshes, r_ok) if ok]
-    colors = [PALETTE[i % len(PALETTE)] for i in range(prims.K)]
+    colors = [PALETTE[i % len(PALETTE)] for i in range(prims.n_prims)]
     P["split_final"] = ren(prim_meshes(prims), colors)
 
     # 4. joint refinement
@@ -182,7 +182,7 @@ def main():
     parts = tree.parts(nodes)
     rcfg = FitConfig(L=a.L, stage_degrees=(a.L,), stage_iters=(200,), lr=0.002, occ_sharpness_start=15.0, occ_sharpness_end=15.0,
                      verbose=False)
-    refined, _ = fit_parts(prims.subset(list(range(prims.K))), parts, rcfg, mode="union")
+    refined, _ = fit_parts(prims.subset(list(range(prims.n_prims))), parts, rcfg, mode="union")
     ev1, mesh1 = eval_union(refined, shape.mesh)
     P["before"] = ren([mesh0], [BLUE])
     P["after"] = ren([mesh1], [BLUE])
@@ -290,7 +290,7 @@ def main():
         arrow(2, c, c + 1)
 
     # row 3: refine
-    panel(3, 0, P["split_final"], f"after split: {prims.K} primitives")
+    panel(3, 0, P["split_final"], f"after split: {prims.n_prims} primitives")
     panel(3, 1, P["before"], f"union before refine\nIoU {ev0['iou@128']:.3f}  CD {ev0['CD_AVG@2048']:.3f}")
     panel(3, 2, P["refined_prims"], "joint refine: min-union vs\nwhole shape, 200 its, lr 0.002")
     panel(3, 3, P["after"], f"union after refine\nIoU {ev1['iou@128']:.3f}  CD {ev1['CD_AVG@2048']:.3f}")

@@ -96,11 +96,11 @@ def main():
         ev, pred_mesh = eval_union(prims, mesh)
         st = prims.state()
         rec = dict(stage_train_iou=stage_iou, eval=ev, best_degree=info["best_degree"][0],
-                   s=st["s"][0].tolist(), coeff_norm=float(np.linalg.norm(st["c"][0])), time_s=info["time_s"])
+                   s=st["scale"][0].tolist(), coeff_norm=float(np.linalg.norm(st["sh_coeffs"][0])), time_s=info["time_s"])
         results[name] = rec
         print(f"  train IoU by stage {' '.join(f'l<={d}:{v:.4f}' for d, v in stage_iou.items())}")
         print(f"  eval IoU@128 {ev['iou@128']:.4f} BiSurfIoU {ev.get('bi_directional_surface_iou', 0):.4f} "
-              f"CD {ev.get('CD_AVG@2048', float('nan')):.4f} | s {np.round(st['s'][0], 3)} |c| {rec['coeff_norm']:.3f} "
+              f"CD {ev.get('CD_AVG@2048', float('nan')):.4f} | s {np.round(st['scale'][0], 3)} |c| {rec['coeff_norm']:.3f} "
               f"| {info['time_s']:.1f}s")
         prims.explicit_meshes()[0].export(f"{OUT}/{name}_fit_L{a.L}.obj")
     json.dump(results, open(f"{OUT}/results_L{a.L}.json", "w"), indent=1)

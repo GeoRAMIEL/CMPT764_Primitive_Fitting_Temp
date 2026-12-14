@@ -33,7 +33,7 @@ def init_from_parts(parts, L=3, min_scale=0.01, centroid_depth=0.5):
         ts.append(t)
         Rs.append(V)
         ss.append(s)
-    return SHPrimitives(th.stack(ts), th.stack(Rs), th.stack(ss), L=L)
+    return SHPrimitives(th.stack(ts), th.stack(Rs), th.stack(ss), max_degree=L)
 
 
 def random_init(parts, L=3, scale=0.05, seed=0):
@@ -50,4 +50,4 @@ def random_init(parts, L=3, scale=0.05, seed=0):
         ts.append(grid[idx[th.randint(idx.numel(), (1,), generator=g).item()]])
     R = rot6d_to_matrix(th.randn(parts.K, 6, generator=g)).to(grid.device)
     s = th.full((parts.K, 3), scale, device=grid.device)
-    return SHPrimitives(th.stack(ts), R, s, L=L)
+    return SHPrimitives(th.stack(ts), R, s, max_degree=L)

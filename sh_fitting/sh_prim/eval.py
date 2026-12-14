@@ -106,10 +106,10 @@ def eval_union(
     if res is None:
         res = RESOLUTIONS[0]
     if n_floats is None:
-        n_floats = primitives.K * primitives.n_params_per_prim(primitives.L)
+        n_floats = primitives.n_prims * primitives.n_params_per_prim(primitives.max_degree)
     metrics = {
         # Add parameter counts independent of predictions
-        "n_prims": primitives.K,
+        "n_prims": primitives.n_prims,
         "n_floats": int(n_floats),
         "n_params": int(_SUPERFIT_PARAMS_PER_FLOAT * n_floats),
     }
@@ -175,7 +175,7 @@ def part_iou(primitives: SHPrimitives, parts: PartSet) -> torch.Tensor:
     Returns:
         A float tensor of shape [K] with IoU values with range [0, 1]
     """
-    assert primitives.K == parts.K, f"{primitives.K} primitives vs {parts.K} parts"
+    assert primitives.n_prims == parts.K, f"{primitives.n_prims} primitives vs {parts.K} parts"
     shape = parts.shape
     pts = shape.sdf_grid_pts
     inside = shape.sdf_grid.reshape(-1) <= 0
@@ -204,13 +204,13 @@ def part_coverage(primitives: SHPrimitives, parts: PartSet, delta: float = 0.05)
         [K] float tensor: fraction of part k's samples within `delta` of primitive k's
         explicit triangle mesh (unsigned distance), in [0, 1]
     """
-    assert primitives.K == parts.K, f"{primitives.K} primitives vs {parts.K} parts"
+    assert primitives.n_prims == parts.K, f"{primitives.n_prims} primitives vs {parts.K} parts"
     surf_pts = parts.shape.surf_pts
     in_part = parts.member(surf_pts)    # Shape: [K, N] bool
     vertices, faces = primitives.explicit_vertices()    # Shapes: [K, V, 3], [F, 3]
     faces = torch.as_tensor(faces, device=vertices.device, dtype=torch.int32)
-    coverage = torch.ones(primitives.K, device=surf_pts.device)
-    for k in range(primitives.K):
+    coverage = torch.ones(primitives.n_prims, device=surf_pts.device)
+    for k in range(primitives.n_prims):
         points = surf_pts[in_part[k]]
         if len(points) == 0:
             # Keep 1.0 already in tensor
