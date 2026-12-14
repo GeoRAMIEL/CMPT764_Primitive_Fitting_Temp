@@ -1,20 +1,8 @@
-"""Segmenter interface + PartField adapter (handoff Step A; our code).
+"""
+Adapt partfield's segmentation tree to superfit's fitting frame
 
-`load_shape(obj)` builds the whole-shape target exactly as SuperFit's baseline does
-(superfit.utils.mesh_preprocess.cd_based_process_mesh_to_sdf: normalized to SuperFit's frame,
-v_sf = s * (v_obj + t), watertight re-meshing), so metrics compare with outputs/superfit_default.
-
-`PartFieldTree` reads our PartField pipeline's output (part_sdf/partfield_sdf, see its README;
-outputs/partfield_sdf/<shape>/): tree.json (hierarchical merge tree, cuts[K]),
-leaf_voxel_labels.npz["final"] (interior leaf labels, 128^3 npz-frame node grid) and
-parts/node_XX.npz["sdf"] (per-node part SDF). Everything is resampled into SuperFit's frame:
-    npz frame q = (v_obj - centroid) * sc   ->   v_sf = a q + b,  a = s/sc,  b = s (centroid + t).
-Any other segmenter can be used by providing the same `parts(node_ids) -> PartSet` and `children(id)`.
-
-Beyond the PartField tree (its leaves, K_max = 20), a node that still needs splitting is cut
-geometrically (2-means = bisector half-space); those "virtual" nodes have ids >= 1000.
-Nodes with less than `min_volume_frac` of the shape's interior (e.g. sofa leaves that are
-surface-only, with no interior voxels) are dropped.
+The adapter loads per-node sdf and leaf labels from part_sdf pipeline. Nodes that need future refinement
+can be split geomatrically using 2 means. GeometricTree provides the same interface w/out partfield segmentation
 """
 import json
 import os
@@ -25,8 +13,7 @@ import numpy as np
 import torch as th
 
 from geolipi.torch_compute import Sketcher
-from superfit.utils.mesh_preprocess import cd_based_process_mesh_to_sdf, extract_mesh, \
-    normalize_to_unit_cube_with_transform
+from superfit.utils.mesh_preprocess import cd_based_process_mesh_to_sdf, extract_mesh, normalize_to_unit_cube_with_transform
 
 from .grids import sample_grid, nearest_grid
 from .targets import ShapeTarget, GridParts, ResFitSampling
@@ -35,28 +22,43 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
 def load_shape(obj, sampling=ResFitSampling(), data_resolution=256):
+    """
+    preprocess the meshg in the same frame as the superfit baseline
+    """
     sk = Sketcher(resolution=data_resolution, n_dims=3)
     mesh_sf, _, _ = cd_based_process_mesh_to_sdf(obj, sk)
-    _, t_sf, s_sf = normalize_to_unit_cube_with_transform(extract_mesh(obj))
+    _, translation, scale = normalize_to_unit_cube_with_transform(extract_mesh(obj))
+    
     shape = ShapeTarget(mesh_sf, sampling)
-    shape.frame = dict(t=np.asarray(t_sf).tolist(), s=float(s_sf), formula="v_sf = s * (v_obj + t)")
+    shape.frame = dict(
+        t=np.asarray(translation).tolist(),
+        s=float(scale),
+        formula="v_sf = s * (v_obj + t)"
+    )
     return shape
 
 
 def ensure_partfield(obj, npz, pf_root, name):
-    """Run our PartField pipeline if its outputs for this shape are missing."""
+    """
+    run our PartField pipeline if its outputs for this shape are missing
+    """
     out = os.path.join(pf_root, name)
     if os.path.exists(os.path.join(out, "tree.json")):
         return out
+        
     cmd = [sys.executable, "run_part_sdf.py", "--obj", os.path.abspath(obj), "--out", os.path.abspath(pf_root)]
     if npz:
         cmd += ["--npz", os.path.abspath(npz)]
+
     print("[segment] running PartField:", " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=os.path.join(ROOT, "part_sdf"), check=True)
     return out
 
 
 class PartFieldTree:
+    """
+    expose partfield nodes and additional geometric splits as fitting parts
+    """
     def __init__(self, pf_dir, shape: ShapeTarget, device="cuda", min_volume_frac=0.002):
         self.dir = pf_dir
         self.min_volume_frac = min_volume_frac
@@ -89,19 +91,22 @@ class PartFieldTree:
         return nearest_grid(self.labels, self.to_npz(p_sf))
 
     def node_sdf_sf(self, nid):
-        """Part SDF of a node on the ShapeTarget's centered SF grid (SF units)."""
+        """
+        resample a partfield node sdf to the centered superfit grid
+        """
         if nid not in self._sdf_cache:
             d = np.load(f"{self.dir}/parts/node_{nid:02d}.npz")["sdf"].astype(np.float32)
             vol_t = th.from_numpy(d).to(self.device)
             q = self.to_npz(self.shape.sdf_grid_pts)
             s = sample_grid(vol_t, q, align_corners=True) * self.a
             outside_box = (q.abs() > 1).any(-1)
+
             # outside the PartField box, fall back to the whole-shape SDF (all parts are inside it)
             s = th.where(outside_box, th.maximum(s, self.shape.sdf_grid.reshape(-1)), s)
             self._sdf_cache[nid] = s.reshape((self.shape.sdf_res,) * 3)
         return self._sdf_cache[nid]
 
-    # ---- nodes: PartField tree nodes + virtual nodes from geometric splits ----
+    # nodes: PartField tree nodes + virtual nodes from geometric splits
     def is_virtual(self, nid):
         return nid in self.virtual
 
@@ -117,23 +122,37 @@ class PartFieldTree:
         return self.node_sdf_sf(nid)
 
     def volume_frac(self, nid):
-        """Interior volume of the node as a fraction of the shape's (on the SF part-SDF grid)."""
+        """
+        return fractions of shape's interior in this node
+        """
         if nid not in self._vol:
-            self._vol[nid] = float((self.sdf(nid) <= 0).sum()) / float((self.shape.sdf_grid <= 0).sum())
+            node_vol = (self.sdf(nid) <= 0).sum()
+            shape_vol = (self.shape.sdf_grid <= 0).sum()
+            self._vol[nid] = float(node_vol) / max(float(shape_vol), 1e-9)
         return self._vol[nid]
 
     def parts(self, node_ids):
+        """
+        build fitting target for given tree nodes
+        """
         node_ids = list(node_ids)
         sdf = th.stack([self.sdf(n) for n in node_ids])
-        return GridParts(self.shape, node_ids, sdf, self.label_fn,
-                         [self.leaf_ids(n) for n in node_ids],
-                         [np.asarray(self.planes(n), np.float32) if self.planes(n) else None for n in node_ids])
-
+        label_sets = [set(self.leaf_ids(n)) for n in node_ids]
+        planes = []
+        for n in node_ids:
+            p = self.planes(n)
+            planes.append(np.asarray(p, np.float32) if p else None)
+        return GridParts(self.shape, node_ids, sdf, self.label_fn, label_sets, planes)
+    
     def children(self, nid, geometric=True):
-        """PartField children with enough volume; for a leaf (or if PartField gives fewer than
-        two such children), a geometric 2-means split. [] if the node is too small to split."""
-        ch = [] if self.is_virtual(nid) else list(self.nodes[nid].get("children") or [])
+        """
+        return partField children with enough volume or geometric split
+        """
+        ch = [] 
+        if not self.is_virtual(nid):
+            ch = list(self.nodes[nid].get("children") or [])
         ch = [c for c in ch if self.volume_frac(c) >= self.min_volume_frac]
+
         if len(ch) >= 2:
             return ch
         if len(ch) == 1:  # the other child is (near) empty: the node is that child
@@ -143,17 +162,19 @@ class PartFieldTree:
         return []
 
     def geometric_split(self, nid, iters=20):
-        """2-means on the node's interior grid points. The 2-means partition is the half-space cut
-        by the bisector plane of the two centroids, so each child is the parent intersected with a
-        half-space, and its part SDF is max(parent SDF, signed plane distance)."""
+        """
+        split a node by bisector of 2 means
+        """
         pts = self.shape.sdf_grid_pts
         sdf = self.sdf(nid).reshape(-1)
-        x = pts[sdf <= 0]
-        if x.shape[0] < 16:
+        interior_pts = pts[sdf <= 0]
+        if interior_pts.shape[0] < 16:
             return []
-        mu = x.mean(0)
-        _, _, V = th.linalg.svd(x - mu, full_matrices=False)
-        proj = (x - mu) @ V[0]
+
+        # init 2 means along major pca axis
+        mu = interior_pts.mean(0)
+        _, _, V = th.linalg.svd(interior_pts - mu, full_matrices=False)
+        proj = (interior_pts - mu) @ V[0]
         c = th.stack([x[proj <= 0].mean(0), x[proj > 0].mean(0)])  # deterministic init along the major axis
         for _ in range(iters):
             a = ((x[:, None] - c[None]) ** 2).sum(-1).argmin(1)
@@ -175,6 +196,9 @@ class PartFieldTree:
         return out if len(out) == 2 else []
 
     def cut(self, K):
+        """
+        return a stored k cut of the tree excluding nodes that are too small to fit
+        """
         return [n for n in self.tree["cuts"][str(K)] if self.volume_frac(n) >= self.min_volume_frac]
 
     def depth(self, nid):
@@ -192,8 +216,9 @@ def sdf_shape(shape):
 
 
 class GeometricTree(PartFieldTree):
-    """No segmenter: the root is the whole shape and every split is geometric (2-means).
-    Used for synthetic tests and as the 'no PartField' ablation."""
+    """
+    Use whole shape as root and perform geometric splits
+    """
 
     def __init__(self, shape: ShapeTarget, device="cuda", min_volume_frac=0.002):
         self.shape = shape
