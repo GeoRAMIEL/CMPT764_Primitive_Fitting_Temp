@@ -1,27 +1,35 @@
-"""Fitting targets (our code).
+"""Fitting targets: the shape to fit, and its division into parts.
 
-ShapeTarget: the whole shape, as a watertight mesh in SuperFit's frame (fitting box [-1,1]^3),
-with ResFit's training point sets:
-  - grid nodes of an OPT_RESOLUTION^3 grid, restricted to the dilated target (sdf <= dilation),
-  - surface samples with ResFit's curvature weights (for the surface-SDF loss and, jittered,
-    for the surface-adjacent occupancy loss).
-The point sampling and weights call SuperFit's own functions (imported, not copied):
-superfit.optim.curvature.get_points_and_weights / get_curvature_weights_for_points.
+ResFitSampling: sampling settings, defaulting to ResFit's (SuperFit's AlgorithmConfig).
 
-PartSet: K target parts of that shape. Every part provides
-  member(p) -> [K,N] bool   (region membership; the inside-shape test is separate)
-  sdf_grid  -> [K,R,R,R]    part SDF on the centered SF grid (init, center regularizer, part IoU)
-Per-part labels (handoff Step C, same rule as tools/partwise_resfit.py's don't-care mode):
-  1 = inside the shape and in part k, 0 = outside the shape, -1 = inside another part (ignored).
+ShapeTarget: the whole shape, a watertight mesh in SuperFit's [-1, 1]^3 frame, with ResFit's
+    training point sets (dilated-target grid nodes, curvature-weighted surface samples and
+    jittered surface-adjacent samples) and a dense SDF grid. Sampling and curvature weights
+    call SuperFit's own functions (superfit/optim/curvature.py).
+
+PartSet: K parts of a ShapeTarget, matched to K primitives by index. It provides per-part
+    membership, training labels and part SDFs.
+    Subclasses:
+        WholeShapePart: the whole shape as one part (single-primitive fits, sanity tests).
+        GridParts: parts from a label grid, optionally cut by half-spaces (PartField adapter
+            and geometric splits).
+
+Per-part labels (docs/sh_primitive_idea_handoff.md, "Step C"):
+     1  in part k
+     0  outside the shape
+    -1  in another part (ignored by the losses)
 """
+
+from abc import ABC, abstractmethod
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-
+from types import SimpleNamespace
+from typing import Self
 import cubvh
-import numpy as np
-import torch as th
-
+from numpy.typing import ArrayLike
+import torch
+import trimesh
 from superfit.optim.curvature import get_points_and_weights, get_curvature_weights_for_points
-
 from .grids import centered_grid, sample_grid
 
 
@@ -38,133 +46,287 @@ class ResFitSampling:
 
 
 class ShapeTarget:
-    def __init__(self, mesh, cfg: ResFitSampling = ResFitSampling(), device="cuda"):
+    """The whole target shape: a watertight mesh in SuperFit's [-1, 1]^3 frame, with ResFit's
+    training point sets and a dense SDF grid.
+
+    Attributes:
+        mesh: The target mesh.
+        cfg: Sampling settings.
+        device: Device of every tensor attribute.
+        bvh: cubvh BVH of the mesh, for distance queries.
+        grid_pts: [G,3] nodes of the opt_resolution^3 grid within cfg.dilation of the shape.
+        grid_w: [G] curvature weights of grid_pts.
+        surf_pts: [S,3] surface samples.
+        surf_w: [S] curvature weights of surf_pts.
+        sdf_res: Resolution R of the dense SDF grid.
+        sdf_grid_pts: [R^3,3] centered-grid points.
+        sdf_grid: [R,R,R] the shape's SDF at sdf_grid_pts.
+
+    The fitting losses scale by (1 + w), so a curvature weight of 0 means unweighted.
+    """
+
+    def __init__(
+        self,
+        mesh: trimesh.Trimesh,
+        cfg: ResFitSampling | None = None,
+        device: torch.device | str = "cuda",
+    ):
+        """
+        Args:
+            mesh: Watertight target mesh in SuperFit's [-1, 1]^3 frame.
+            cfg: Sampling settings; ResFit's defaults if None.
+            device: Device for all point sets and grids.
+        """
         self.mesh = mesh
-        self.cfg = cfg
+        self.cfg = cfg if cfg is not None else ResFitSampling()
         self.device = device
         self.bvh = cubvh.cuBVH(mesh.vertices, mesh.faces)
-        # training grid (dilated target region)
-        g = centered_grid(cfg.opt_resolution, device)
-        T = self.sdf(g)
-        keep = T <= cfg.dilation
-        self.grid_pts = g[keep]
-        # surface samples with curvature weights (ResFit)
-        sk = _SketcherLike(device)
-        P, W, C_vertex = get_points_and_weights(mesh, sk, n_points=cfg.n_surface)
-        self.surf_pts, self.surf_w = P.float(), W.float()
-        gw = get_curvature_weights_for_points(self.grid_pts, self.bvh, mesh, C_vertex=C_vertex).float()
-        if not cfg.use_curvature:
-            self.surf_w = th.zeros_like(self.surf_w)
-            gw = th.zeros_like(gw)
-        if not cfg.internal_curvature:
-            gw = th.zeros_like(gw)
-        self.grid_w = gw
-        # dense SDF on the part-SDF grid
-        self.sdf_res = cfg.sdf_grid_res
-        self.sdf_grid_pts = centered_grid(self.sdf_res, device)
+
+        # ResFit's dilated target: nodes of the opt_resolution^3 grid with sdf <= dilation.
+        grid = centered_grid(self.cfg.opt_resolution, self.device)
+        self.grid_pts = grid[self.sdf(grid) <= self.cfg.dilation]
+
+        # Surface samples, and curvature weights for them and for grid_pts (SuperFit's functions).
+        sketcher = SimpleNamespace(device=torch.device(self.device), dtype=torch.float32)
+        surf_pts, surf_w, vertex_curvature = get_points_and_weights(self.mesh, sketcher, n_points=self.cfg.n_surface)
+        surf_w = surf_w.float()
+        grid_w = get_curvature_weights_for_points(self.grid_pts, self.bvh, self.mesh, C_vertex=vertex_curvature).float()
+        use_surf_w = self.cfg.use_curvature
+        use_grid_w = self.cfg.use_curvature and self.cfg.internal_curvature
+        self.surf_pts = surf_pts.float()
+        self.surf_w = surf_w if use_surf_w else torch.zeros_like(surf_w)
+        self.grid_w = grid_w if use_grid_w else torch.zeros_like(grid_w)
+
+        # The shape's SDF on the centered sdf_grid_res^3 grid (part IoU, init, center regularizer)
+        self.sdf_res = self.cfg.sdf_grid_res
+        self.sdf_grid_pts = centered_grid(self.sdf_res, self.device)
         self.sdf_grid = self.sdf(self.sdf_grid_pts).reshape((self.sdf_res,) * 3)
 
-    def sdf(self, p, chunk=2_000_000):
-        out = []
-        for a in range(0, p.shape[0], chunk):
-            d, _, _ = self.bvh.signed_distance(p[a:a + chunk].float().contiguous(), return_uvw=False,
-                                               mode="watertight")
-            out.append(d)
-        return th.cat(out)
+    def sdf(self, points: torch.Tensor, chunk: int = 2_000_000) -> torch.Tensor:
+        """Signed distance of each point to the mesh. Negative points are inside.
 
-    def inside(self, p):
-        return self.sdf(p) <= 0
+        Args:
+            points: A tensor with shape [N, 3]
+            chunk: Points per BVH query (to bound GPU memory)
 
-    def adjacent_points(self, extra=None):
-        """ResFit's surface-adjacent samples: surface points + uniform jitter (+-scale/2).
-        `extra` ([M,3] points on the *predicted* surface, ResFit's BIDIR sampling) replaces the
-        tail of the target samples."""
-        pts = self.surf_pts
+        Returns:
+            A float32 tensor with shape [N] containing signed distance to the mesh.
+        """
+        distances = torch.empty(points.shape[0], dtype=torch.float32, device=self.device)
+        for start in range(0, points.shape[0], chunk):
+            end = start + chunk
+            distance, _, _ = self.bvh.signed_distance(points[start:end], return_uvw=False, mode="watertight")
+            distances[start:end] = distance
+        return distances
+
+    def inside(self, points: torch.Tensor) -> torch.Tensor:
+        """Returns a bool tensor with shape [N] where the point is inside the shape (sdf <= 0)"""
+        return self.sdf(points) <= 0
+
+    def adjacent_points(self, extra: torch.Tensor | None = None) -> torch.Tensor:
+        """ResFit's surface-adjacent samples: surface points plus uniform jitter.
+
+        Each coordinate gets independent noise in [-a/2, a/2], a = cfg.adj_perturbation
+        (±0.025 by default). New jitter is drawn on every call.
+
+        Args:
+            extra: Optional [M,3] points on the predicted surface (ResFit's bidirectional
+                sampling), on the same device as surf_pts. They replace the last M surface
+                samples, so the result stays index-aligned with surf_w.
+
+        Returns:
+            Tensor with shape [S,3] jittered points: the first S - M surface samples, then `extra`.
+        """
+        points = self.surf_pts
         if extra is not None and extra.shape[0] > 0:
-            n = pts.shape[0] - extra.shape[0]
-            pts = th.cat([pts[:n], extra])
-        return pts + (th.rand_like(pts) - 0.5) * self.cfg.adj_perturbation
+            n_keep = points.shape[0] - extra.shape[0]
+            assert n_keep >= 0, f"{extra.shape[0]} extra points but only {points.shape[0]} surface samples"
+            points = torch.cat([points[:n_keep], extra])
+        jitter = (torch.rand_like(points) - 0.5) * self.cfg.adj_perturbation
+        return points + jitter
 
 
-class _SketcherLike:
-    """get_points_and_weights only reads .device and .dtype."""
+class PartSet(ABC):
+    """Abstract Base Class: K parts of a ShapeTarget.
 
-    def __init__(self, device):
-        self.device = th.device(device)
-        self.dtype = th.float32
+    Part k is matched with to primitive k by index.
 
-
-class PartSet:
-    """Base: K parts of a ShapeTarget. Subclasses set node_ids, sdf_grid and member()."""
-    node_ids: list
-    sdf_grid: th.Tensor  # [K,R,R,R], SF frame, centered grid of ShapeTarget.sdf_res
+    Attributes:
+        node_ids: A list containing the integer ids for each Part.
+        sdf_grid: [K,R,R,R] part SDFs on ShapeTarget's centered grid,
+            in SuperFit's [-1, 1]^3 frame.
+        shape: The ShapeTarget object these parts divide.
+    """
+    node_ids: list[int]
+    sdf_grid: torch.Tensor
 
     def __init__(self, shape: ShapeTarget):
         self.shape = shape
 
     @property
-    def K(self):
+    def K(self) -> int:
+        """Number of parts."""
         return len(self.node_ids)
 
-    def member(self, p):
-        raise NotImplementedError
+    @abstractmethod
+    def member(self, points: torch.Tensor) -> torch.Tensor:
+        """Determines whether each point lies in part k's region.
 
-    def labels(self, p, inside=None):
-        """[K,N] int8: 1 pos, 0 neg, -1 don't care."""
+        Region membership only; whether the point is inside the shape is tested separately.
+
+        Args:
+            points: [N,3] query points.
+
+        Returns:
+            A bool tensor with shape [K, N].
+        """
+
+    def labels(self, points: torch.Tensor, inside: torch.Tensor | None = None) -> torch.Tensor:
+        """Per-part training labels.
+
+        1 = in part k, 0 = outside the shape, -1 = in another part (ignored by the losses).
+
+        Args:
+            points: [N,3] query points.
+            inside: Optional precomputed [N] inside-shape mask, to skip the BVH query.
+
+        Returns:
+            An int8 tensor with shape [K,N] containing the labels mentioned above.
+        """
         if inside is None:
-            inside = self.shape.inside(p)
-        m = self.member(p)
-        lab = th.where(m, th.ones_like(m, dtype=th.int8), -th.ones_like(m, dtype=th.int8))
-        return th.where(inside[None], lab, th.zeros_like(lab))
+            inside = self.shape.inside(points)
+        labels = torch.full((self.K, points.shape[0]), -1, dtype=torch.int8, device=points.device)
+        labels[self.member(points)] = 1
+        labels[:, ~inside] = 0
+        return labels
 
-    def part_sdf_at(self, p):
-        """[K,N] part SDF (trilinear on sdf_grid); differentiable w.r.t. p. p: [K,N,3] or [N,3]."""
-        if p.dim() == 2:
-            return sample_grid(self.sdf_grid, p, align_corners=False)
-        return th.stack([sample_grid(self.sdf_grid[k], p[k], align_corners=False) for k in range(self.K)])
+    def part_sdf_at(self, points: torch.Tensor) -> torch.Tensor:
+        """Part SDFs sampled trilinearly from sdf_grid; differentiable w.r.t. points.
 
-    def subset(self, idx):
-        raise NotImplementedError
+        Args:
+            points: Either [N,3], where every part's SDF is sampled at the same points, or
+                [K,N,3], where part k's SDF is sampled at its own points points[k].
+
+        Returns:
+            A float tensor with shape [K,N].
+        """
+        if points.dim() == 2:
+            return sample_grid(self.sdf_grid, points, align_corners=False)
+        return torch.stack([
+            sample_grid(self.sdf_grid[k], points[k], align_corners=False) for k in range(self.K)
+        ])
+
+    @abstractmethod
+    def subset(self, idx: list[int]) -> Self:
+        """Get the Parts at indices `idx`, in that order.
+
+        Args:
+            idx: A list containing the indices of specific Parts.
+
+        Returns:
+            A PartSet object containing the specific Parts.
+        """
 
 
 class WholeShapePart(PartSet):
-    """One part = the whole shape (single-primitive fits, sanity tests)."""
+    """The whole shape as a single part, for single-primitive fits and sanity tests."""
 
-    def __init__(self, shape):
+    def __init__(self, shape: ShapeTarget):
         super().__init__(shape)
-        self.node_ids = [0]
+        self.node_ids = [0]     # no segmentation tree: placeholder id
         self.sdf_grid = shape.sdf_grid[None]
 
-    def member(self, p):
-        return th.ones(1, p.shape[0], dtype=th.bool, device=p.device)
+    def member(self, points: torch.Tensor) -> torch.Tensor:
+        """Every point belongs to the single part.
+
+        Whether a point is inside the shape is handled by labels(), not here.
+
+        Args:
+            points: [N,3] query points.
+
+        Returns:
+            A bool tensor with shape [1, N].
+        """
+        return torch.ones(1, points.shape[0], dtype=torch.bool, device=points.device)
+
+    def subset(self, idx: list[int]) -> Self:
+        """A new WholeShapePart for the same shape.
+
+        Args:
+            idx: [0] is the only valid selection.
+
+        Returns:
+            A PartSet object containing the whole Part.
+
+        Raises:
+            IndexError: If idx is anything other than [0].
+        """
+        if list(idx) != [0]:
+            raise IndexError(f"WholeShapePart has one part (index 0); got {idx}")
+        return type(self)(self.shape)
 
 
 class GridParts(PartSet):
-    """Parts given as SF-frame grids: part SDFs [K,R,R,R] (centered grid) and a label grid
-    (any integer labels, nearest lookup) with each part's label set, optionally intersected with
-    half-spaces n.p <= d (planes [P,4] = (n, d) per part, from geometric splits). Used by the
-    PartField adapter and by synthetic multi-part tests."""
+    """Parts defined by a label grid, optionally cut by half-spaces.
 
-    def __init__(self, shape, node_ids, sdf_grid, label_fn, label_sets, planes=None):
+    Point p is in part k if label_fn(p) is in label_sets[k] and n·p <= d for every row
+    (n, d) of planes[k]. Used by the PartField adapter and geometric splits.
+
+    Attributes:
+        shape: The ShapeTarget these parts divide.
+        node_ids: Segmentation-tree node id of each part.
+        sdf_grid: [K,R,R,R] part SDFs on ShapeTarget's centered grid (SuperFit's [-1, 1]^3 frame).
+        label_fn: [N,3] points -> [N] integer labels (nearest lookup on a label grid).
+        label_sets: Per part, the [L_k] labels that belong to it.
+        planes: Per part, None or a [P,4] array of half-spaces (n, d) from geometric splits.
+    """
+
+    def __init__(
+        self,
+        shape: ShapeTarget,
+        node_ids: list[int],
+        sdf_grid: torch.Tensor,
+        label_fn: Callable[[torch.Tensor], torch.Tensor],
+        label_sets: Sequence[Iterable[int]],
+        planes: Sequence[ArrayLike | None] | None = None,
+    ):
         super().__init__(shape)
         self.node_ids = list(node_ids)
         self.sdf_grid = sdf_grid
         self.label_fn = label_fn
-        self.label_sets = [th.as_tensor(sorted(s), device=sdf_grid.device) for s in label_sets]
-        self.planes = planes if planes is not None else [None] * len(self.node_ids)
+        self.label_sets = [torch.as_tensor(sorted(s), device=sdf_grid.device) for s in label_sets]
+        planes = planes if planes is not None else [None] * self.K
+        self.planes = [
+            None if p is None or len(p) == 0
+            else torch.as_tensor(p, dtype=torch.float32, device=sdf_grid.device)
+            for p in planes
+        ]
+        assert len(self.label_sets) == len(self.planes) == self.sdf_grid.shape[0] == self.K
 
-    def member(self, p):
-        lab = self.label_fn(p)
-        out = []
-        for s, pl in zip(self.label_sets, self.planes):
-            m = th.isin(lab, s)
-            if pl is not None and len(pl):
-                pl = th.as_tensor(pl, device=p.device, dtype=p.dtype)
-                m = m & ((p @ pl[:, :3].T - pl[:, 3]) <= 0).all(1)
-            out.append(m)
-        return th.stack(out)
+    def member(self, points: torch.Tensor) -> torch.Tensor:
+        """Label-set and half-space membership.
 
-    def subset(self, idx):
-        return GridParts(self.shape, [self.node_ids[i] for i in idx], self.sdf_grid[list(idx)],
-                         self.label_fn, [self.label_sets[i].tolist() for i in idx],
-                         [self.planes[i] for i in idx])
+        Point p is in part k if its label is in label_sets[k] and it satisfies every half-space
+        in planes[k]. Region membership only; whether p is inside the shape is tested separately.
+
+        Args:
+            points: [N,3] query points.
+
+        Returns:
+            A bool tensor with shape [K, N].
+        """
+        point_labels = self.label_fn(points)
+        in_part = []
+        for label_set, planes in zip(self.label_sets, self.planes):
+            in_region = torch.isin(point_labels, label_set)
+            if planes is not None:
+                normals, offsets = planes[:, :3], planes[:, 3]
+                in_region &= (points @ normals.T.to(points.dtype) <= offsets).all(dim=1)
+            in_part.append(in_region)
+        return torch.stack(in_part)
+
+    def subset(self, idx: list[int]) -> Self:
+        """The parts at indices `idx`, in that order, as a new GridParts."""
+        return type(self)(self.shape, [self.node_ids[i] for i in idx], self.sdf_grid[list(idx)],
+                          self.label_fn, [self.label_sets[i].tolist() for i in idx],
+                          [self.planes[i] for i in idx])
