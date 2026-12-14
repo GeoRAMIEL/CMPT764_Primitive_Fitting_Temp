@@ -125,7 +125,7 @@ def main():
         ev0, _ = eval_union(prims, shape.mesh)
         report["before_refine"] = ev0
         rcfg = FitConfig(L=a.L, stage_degrees=(a.L,), stage_iters=(a.refine_iters,), lr=a.refine_lr,
-                         k_start=15.0, k_end=15.0, lambda_smooth=a.lambda_smooth,
+                         occ_sharpness_start=15.0, occ_sharpness_end=15.0, lambda_smooth=a.lambda_smooth,
                          band_keep_positive=not a.no_band_keep_positive)
         prims, info = fit_parts(prims, parts, rcfg, mode="union")
         report["part_iou_after_refine"] = dict(zip(nodes, part_iou(prims, parts).tolist()))

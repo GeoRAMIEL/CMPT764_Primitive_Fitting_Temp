@@ -180,7 +180,7 @@ def main():
     # 4. joint refinement
     ev0, mesh0 = eval_union(prims, shape.mesh)
     parts = tree.parts(nodes)
-    rcfg = FitConfig(L=a.L, stage_degrees=(a.L,), stage_iters=(200,), lr=0.002, k_start=15.0, k_end=15.0,
+    rcfg = FitConfig(L=a.L, stage_degrees=(a.L,), stage_iters=(200,), lr=0.002, occ_sharpness_start=15.0, occ_sharpness_end=15.0,
                      verbose=False)
     refined, _ = fit_parts(prims.subset(list(range(prims.K))), parts, rcfg, mode="union")
     ev1, mesh1 = eval_union(refined, shape.mesh)
