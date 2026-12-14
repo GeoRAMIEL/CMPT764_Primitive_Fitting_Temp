@@ -1,17 +1,23 @@
 """Slide figure (16:9) of the mesh -> part SDF pipeline (part_sdf/), drawn from a finished output folder.
 
-  1 input mesh                    2 PartField face labels (one tree cut)   3 seeds: boundary voxels take
-                                                                             the nearest face's label
-  4 geodesic propagation inside   5 part SDF of one node:                  6 all part SDFs of the cut
-    + smoothing                     max(sdf_shape, sdf_region)               (marching cubes, exploded)
+  1 input mesh   2 PartField face labels (one tree cut)   3 seeds: boundary voxels take the nearest face's label
+  4 geodesic propagation inside + smoothing
+        5 region SDF: labels extended to the whole box, distance to one node's cells
+        6 part SDF of that node: max(sdf_shape, sdf_region)   7 all part SDFs of the cut (exploded)
 
-Panels 3-5 are slices of the 128^3 grid at constant x (side view); panels 1, 2, 6 are rendered from the
-same side. Seeds are recomputed from the source SDF exactly as volume.seed_labels does; their labels are
-read from the geodesic labels (a seed is its own nearest seed).
+Panels 3-6 are slices of the 128^3 grid at constant x (side view); panels 1, 2, 7 are rendered from the
+same side. The region SDF is recomputed with part_sdf's own volume.extend_labels / region_sdf
+(with the run's --region_blur). With --resolutions, each panel also carries a blue resolution tag and
+a footnote defines the shared grid (default: off, for a cleaner slide); the numbers are read from the
+output folder (summary.json args, frame.json grid, tree.json), except PartField's triplane size, which is
+fixed by its checkpoint (PARTFIELD_TRIPLANES). Seeds are recomputed from the source SDF exactly as
+volume.seed_labels does; their labels are read from the geodesic labels (a seed is its own nearest seed).
 
-Usage: python tools/part_sdf_pipeline_figure.py [outputs/partfield_sdf/dog] [--K 8] [--slice auto] [--out ...]
+Usage: python tools/part_sdf_pipeline_figure.py [outputs/partfield_sdf/dog] [--K 8] [--slice auto]
+       [--resolutions] [--out ...]
 """
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -23,6 +29,7 @@ import moderngl  # noqa: E402
 import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
 from matplotlib.colors import ListedColormap  # noqa: E402
+from matplotlib.offsetbox import AnnotationBbox, TextArea, VPacker  # noqa: E402
 from PIL import Image  # noqa: E402
 from scipy import ndimage  # noqa: E402
 
@@ -31,6 +38,10 @@ import render_compare as rc  # noqa: E402
 from render_partfield import face_buffer  # noqa: E402  (also sets the camera distance to 4.0)
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "part_sdf"))
+from partfield_sdf import volume as vol  # noqa: E402
+PARTFIELD_TRIPLANES = "3×128²×448"   # encoder.encode output (1, 3, 448, 128, 128), fixed by the checkpoint
+RES_COLOR = "#1f5fa8"
 VIEW = (90, 12)                # (azimuth, elevation): looking along -x, i.e. at the x = const slices
 RENDER_RES = 900
 SLICE_AXIS = 0                 # x
@@ -83,13 +94,21 @@ def frame_slice(ax, inside_slice, grid, margin=0.12):
     ax.set_aspect("equal")
 
 
-def badge(ax, number, title, subtitle):
+def draw_badge(ax, number, title, subtitle, resolution, show_resolution):
+    """Number + title above the panel; subtitle below it, then (if show_resolution) the blue resolution tag."""
     ax.set_title("", pad=0)
     ax.text(0.0, 1.02, f"{number}", transform=ax.transAxes, fontsize=15, fontweight="bold", color="white",
             ha="left", va="bottom", bbox=dict(boxstyle="circle,pad=0.25", fc="#333333", ec="none"))
     ax.annotate(title, xy=(0.0, 1.02), xycoords="axes fraction", xytext=(26, 0), textcoords="offset points",
                 fontsize=13.5, fontweight="bold", ha="left", va="bottom")
-    ax.text(0.5, -0.03, subtitle, transform=ax.transAxes, fontsize=10.5, ha="center", va="top", color="#333333")
+    # stacked, so a multi-line subtitle never overlaps the resolution tag
+    children = [TextArea(subtitle, textprops=dict(fontsize=10.5, color="#333333", multialignment="center"))]
+    if show_resolution:
+        children.append(TextArea(resolution, textprops=dict(fontsize=9.5, color=RES_COLOR, multialignment="center",
+                                                            fontweight="bold")))
+    lines = VPacker(children=children, align="center", pad=0, sep=4)
+    ax.add_artist(AnnotationBbox(lines, (0.5, -0.02), xycoords="axes fraction", box_alignment=(0.5, 1.0),
+                                 frameon=False, annotation_clip=False))
 
 
 def main():
@@ -97,16 +116,25 @@ def main():
     parser.add_argument("dir", nargs="?", default=str(ROOT / "outputs/partfield_sdf/dog"))
     parser.add_argument("--K", type=int, default=8, help="tree cut shown (number of parts)")
     parser.add_argument("--slice", default="auto", help="x index of the slice, or 'auto' (most parts)")
-    parser.add_argument("--node", default="auto", help="node id for panel 5, or 'auto' (highest part)")
+    parser.add_argument("--node", default="auto", help="node id for panels 5-6, or 'auto' (highest part)")
+    parser.add_argument("--resolutions", action="store_true",
+                        help="add the blue resolution tags and the grid footnote (output name gets '_res')")
     parser.add_argument("--out", default=None)
     args = parser.parse_args()
     folder = Path(args.dir)
     name = folder.name
-    out = Path(args.out) if args.out else ROOT / "outputs/partfield_sdf/figures" / f"part_sdf_pipeline_{name}.png"
+    suffix = "_res" if args.resolutions else ""
+    out = Path(args.out) if args.out else \
+        ROOT / "outputs/partfield_sdf/figures" / f"part_sdf_pipeline_{name}{suffix}.png"
+    badge = functools.partial(draw_badge, show_resolution=args.resolutions)
     out.parent.mkdir(parents=True, exist_ok=True)
 
     tree = json.load(open(folder / "tree.json"))
     grid = json.load(open(folder / "frame.json"))["grid"]
+    summary = json.load(open(folder / "summary.json"))
+    run_args = summary["args"]
+    res = grid["res"]
+    grid_tag = f"{res}³ nodes"
     cut_nodes = tree["cuts"][str(args.K)]
     leaf_part = leaf_to_part(tree, args.K)
     palette = np.array([matplotlib.colors.to_rgb(PART_COLORS[i % len(PART_COLORS)]) for i in range(args.K)])
@@ -139,14 +167,19 @@ def main():
     node_part = cut_nodes.index(node_id)
     part_npz = np.load(folder / "parts" / f"node_{node_id:02d}.npz")
     sdf_part, cut_mask = part_npz["sdf"].astype(np.float32), part_npz["cut_mask"]
+    extended_labels = vol.extend_labels(final)        # every grid node, outside ones too, gets a leaf
+    node_region = np.isin(extended_labels, tree["nodes"][node_id]["leaf_ids"])
+    sdf_region = vol.region_sdf(node_region, grid["voxel_size"], blur=run_args["region_blur"])
 
     take = lambda volume: np.take(volume, slice_index, SLICE_AXIS)   # noqa: E731
     sdf_src_s, inside_s, seeds_s = take(sdf_src), take(inside), take(seeds)
     geodesic_part_s = np.where(take(geodesic) >= 0, leaf_part[np.maximum(take(geodesic), 0)], -1)
     final_part_s = take(part_of_voxel)
     sdf_part_s, cut_s = take(sdf_part), take(cut_mask)
+    extended_part_s = leaf_part[take(extended_labels)]
+    sdf_region_s = take(sdf_region)
 
-    # ---- renders (panels 1, 2, 6)
+    # ---- renders (panels 1, 2, 7)
     mesh = trimesh.load(folder / "mesh_used.ply", process=False)
     leaf_face = np.load(folder / "leaf_face_labels.npy")
     part_meshes, part_cols = [], []
@@ -167,13 +200,21 @@ def main():
                render_buffer(ctx, prog, face_buffer(part_meshes, part_cols))]
     renders = crop_common(renders)
 
-    # ---- figure: 16:9, two rows of three
-    fig, axes = plt.subplots(2, 3, figsize=(16, 9), facecolor="white",
-                             gridspec_kw=dict(left=0.02, right=0.98, top=0.86, bottom=0.07, wspace=0.10, hspace=0.32))
+    # ---- figure: 16:9, four panels on top, three centred below (8-column grid, 2 columns per panel)
+    fig = plt.figure(figsize=(16, 9), facecolor="white")
+    # the resolution tags need more room under each row
+    bottom_margin, row_gap = (0.115, 0.50) if args.resolutions else (0.08, 0.40)
+    gs = fig.add_gridspec(2, 8, left=0.01, right=0.99, top=0.86, bottom=bottom_margin, wspace=0.25, hspace=row_gap)
+    top = [fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(4)]
+    bottom = [fig.add_subplot(gs[1, 2 * i + 1:2 * i + 3]) for i in range(3)]
     fig.suptitle(f"From mesh to part SDFs  ({name}, {args.K}-part cut)", fontsize=20, fontweight="bold", y=0.975)
     fig.text(0.5, 0.915, "PartField labels the surface; the inside of the shape is labelled by us, "
                          "then every tree node gets its own SDF", ha="center", fontsize=12.5, color="#444444")
-    for ax in axes.flat:
+    if args.resolutions:
+        fig.text(0.5, 0.008, f"blue = resolution.  All grids: {grid_tag} over [−1, 1]³ (npz frame), "
+                             f"spacing h = 2/{res - 1} ≈ {grid['voxel_size']:.4f}",
+                 ha="center", va="bottom", fontsize=10.5, color=RES_COLOR)
+    for ax in top + bottom:
         ax.set_xticks([]); ax.set_yticks([])
         for spine in ax.spines.values():
             spine.set_visible(False)
@@ -184,33 +225,61 @@ def main():
         img[(mask) & (parts < 0)] = 0
         return img
 
-    ax = axes[0, 0]
+    ax = top[0]
     ax.imshow(renders[0])
-    badge(ax, 1, "input mesh", "watertight mesh + dense source SDF on a 128³ grid")
+    badge(ax, 1, "input mesh", "mesh + dense source SDF",
+          f"{summary['n_faces_input']:,} faces → {summary['n_faces_used']:,} (long edges split)\n"
+          f"source SDF: {grid_tag}")
 
-    ax = axes[0, 1]
+    ax = top[1]
     ax.imshow(renders[1])
-    badge(ax, 2, "PartField: surface labels", "face features → clustering tree → labels per face")
+    badge(ax, 2, "PartField: surface labels", "face features → clustering tree\n→ one label per face",
+          f"{run_args['n_pc'] // 1000}k points → triplanes {PARTFIELD_TRIPLANES}\n"
+          f"→ 448-d per face → {tree['K']} leaves")
 
-    ax = axes[0, 2]
+    ax = top[2]
     seed_parts = np.where(seeds_s, geodesic_part_s, -1)
     show_slice(ax, label_image(seed_parts, inside_s), grid, cmap=label_cmap, vmin=-0.5, vmax=args.K + 0.5)
     ax.contour(*np.meshgrid(np.arange(sdf_src_s.shape[1]) * grid["voxel_size"] + grid["lo"],
                             np.arange(sdf_src_s.shape[0]) * grid["voxel_size"] + grid["lo"]),
                sdf_src_s, levels=[0], colors="#555555", linewidths=0.8)
     frame_slice(ax, inside_s, grid)
-    badge(ax, 3, "seeds", f"inside voxels next to the outside take the nearest face's label\n"
-                          f"(slice x = {x_value:.2f}; grey = still unlabelled)")
+    badge(ax, 3, "seeds", f"inside voxels next to the outside take\nthe nearest face's label "
+                          f"(slice x = {x_value:.2f};\ngrey = still unlabelled)",
+          f"{grid_tag}; seed band "
+          f"{'' if run_args['seed_band'] == 1 else format(run_args['seed_band'], 'g') + '·'}√3 voxels")
 
-    ax = axes[1, 0]
+    ax = top[3]
     show_slice(ax, label_image(final_part_s, inside_s), grid, cmap=label_cmap, vmin=-0.5, vmax=args.K + 0.5)
     frame_slice(ax, inside_s, grid)
-    badge(ax, 4, "fill the inside", "each voxel: label of the nearest seed along paths inside the shape\n"
-                                    "(geodesic Dijkstra), then light smoothing")
+    badge(ax, 4, "fill the inside", "each voxel: label of the nearest seed\nalong paths inside the shape "
+                                    "(geodesic\nDijkstra), then light smoothing",
+          f"{grid_tag}, 26-neighbour graph;\nsmoothing σ = {run_args['smooth_sigma']:g} voxels")
 
-    ax = axes[1, 1]
     zz, yy = np.meshgrid(np.arange(sdf_part_s.shape[1]) * grid["voxel_size"] + grid["lo"],
                          np.arange(sdf_part_s.shape[0]) * grid["voxel_size"] + grid["lo"])
+
+    ax = bottom[0]
+    show_slice(ax, extended_part_s + 1.0, grid, cmap=label_cmap, vmin=-0.5, vmax=args.K + 0.5, alpha=0.35)
+    show_slice(ax, label_image(final_part_s, inside_s), grid, cmap=label_cmap, vmin=-0.5, vmax=args.K + 0.5,
+               alpha=0.8)    # the shape's own labels, stronger than the extension around them
+    iso = np.arange(-0.6, 0.61, 0.1)
+    ax.contour(zz, yy, sdf_region_s, levels=iso[np.abs(iso) > 1e-9], colors="#8a8a8a", linewidths=0.6,
+               linestyles="solid")
+    ax.contour(zz, yy, sdf_src_s, levels=[0], colors="#555555", linewidths=0.8, linestyles="--")
+    ax.contour(zz, yy, sdf_region_s, levels=[0], colors="black", linewidths=1.8)
+    ax.plot([], [], color="black", lw=1.8, label="sdf_region = 0")
+    ax.plot([], [], color="#8a8a8a", lw=0.6, label="every 0.1")
+    ax.plot([], [], color="#555555", lw=0.8, ls="--", label="whole shape")
+    frame_slice(ax, inside_s, grid)
+    ax.legend(loc="lower left", fontsize=8, frameon=True, framealpha=0.9)
+    badge(ax, 5, "region SDF", f"labels extended to every grid node (pale);\n"
+                               f"distance to node {node_id}'s cells",
+          f"{grid_tag}; blur {run_args['region_blur']:g} voxel")
+    ax.add_patch(plt.Rectangle((0.985, 0.97), -0.035, -0.035, transform=ax.transAxes, color=palette[node_part],
+                               clip_on=False))
+
+    ax = bottom[1]
     limit = 0.35
     show_slice(ax, np.clip(sdf_part_s, -limit, limit), grid, cmap="RdBu", vmin=-limit, vmax=limit, alpha=0.55)
     ax.contour(zz, yy, sdf_src_s, levels=[0], colors="#777777", linewidths=0.8, linestyles="--")
@@ -222,19 +291,21 @@ def main():
     ax.plot([], [], color=CUT_COLOR, lw=5, label="cut face (don't care)")
     frame_slice(ax, inside_s, grid)
     ax.legend(loc="lower left", fontsize=8.5, frameon=True, framealpha=0.85)
-    badge(ax, 5, "part SDF of one node", r"$\mathrm{sdf_{part}} = \max(\mathrm{sdf_{shape}},\ \mathrm{sdf_{region}})$"
-                                         f"  (node {node_id}, red inside)")
+    badge(ax, 6, "part SDF of that node", r"$\mathrm{sdf_{part}} = \max(\mathrm{sdf_{shape}},\ \mathrm{sdf_{region}})$"
+                                         f"\n= shape ∩ region  (red inside)",
+          f"{grid_tag} per node × {len(tree['nodes'])} nodes ({run_args['sdf_dtype']})")
     ax.add_patch(plt.Rectangle((0.985, 0.97), -0.035, -0.035, transform=ax.transAxes, color=palette[node_part],
                                clip_on=False))
 
-    ax = axes[1, 2]
+    ax = bottom[2]
     ax.imshow(renders[2])
-    badge(ax, 6, "part SDFs for every node", f"marching-cubes meshes of the {args.K}-part cut (exploded)")
+    badge(ax, 7, "part SDFs for every node", f"marching-cubes meshes of the\n{args.K}-part cut (exploded)",
+          f"→ fitting: part SDFs resampled to {res}³ cell centres,\nlabels read at the nearest {res}³ node")
 
     # flow arrows between neighbouring panels in each row
-    for row in range(2):
-        for col in range(2):
-            a, b = axes[row, col].get_position(), axes[row, col + 1].get_position()
+    for row in (top, bottom):
+        for left, right in zip(row[:-1], row[1:]):
+            a, b = left.get_position(), right.get_position()
             y = (a.y0 + a.y1) / 2
             fig.patches.append(matplotlib.patches.FancyArrowPatch(
                 (a.x1 - 0.005, y), (b.x0 + 0.005, y), transform=fig.transFigure, arrowstyle="-|>",
