@@ -138,18 +138,18 @@ window.SLIDE_NOTES = {
     durationSec: 70,
     beats: [
       { step: 0, cue: 'Raw mesh and two stages', lines: [
-        'Our pipeline has two stages, both our own code.',
+        'Our pipeline has two stages.',
       ] },
       { step: 1, click: true, cue: 'Stage 1 · orbit the labelled mesh', lines: [
-        '(click) Stage one, part_sdf, runs the unmodified PartField on the mesh.',
-        'It builds a dense 128 cubed signed distance field and a 39-node part tree, with one volume SDF per node.',
+        '(click) Stage one, part_sdf, runs NVIDIA\'s PartField on the mesh to segment it.',
+        'It then builds a dense 128 cubed signed distance field and a part tree, with one volume SDF per node.',
       ] },
       { step: 2, click: true, cue: 'Stage 1 · separate the parts', lines: [
         '(click) Every node is a closed solid, so each part can be fitted on its own.',
       ] },
       { step: 3, click: true, cue: 'Stage 2 · join the SH primitives and show the result', lines: [
         '(click) Stage two, our fitting algorithm, fits one SH primitive per part, splits parts where the fit is poor, and refines all primitives together in the end.',
-        'On the dog it reaches about 0.97 IoU in 126 seconds, against about 0.95 in 265 seconds for ResFit.',
+        'For a glimpse of the results, on the dog shape, it reaches about 0.97 IoU.',
       ] },
     ],
   },
