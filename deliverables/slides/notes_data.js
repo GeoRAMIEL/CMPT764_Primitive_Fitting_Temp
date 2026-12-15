@@ -199,30 +199,11 @@ window.SLIDE_NOTES = {
 
   '9': {
     label: 'Slide 6',
-    title: 'PCA init, masked loss, degree schedule',
+    title: 'SH Primitive Optimization',
     speaker: 'Speaker 3',
     durationSec: 50,
     beats: [
-      { step: 0, cue: 'Masked target · empty degree schedule', lines: [
-        'We fit all parts in one GPU batch, each against its own masked target.',
-      ] },
-      { step: 1, click: true, cue: 'Fit the affine ellipsoid · PCA init', lines: [
-        '(click) We use principal component analysis of the inside voxels to set the initial ellipsoid.',
-        'We keep its centre inside the part.',
-      ] },
-      { step: 2, click: true, cue: 'Affine → degree 2 · masked loss', lines: [
-        '(click) Degree 2 starts to bend the contour toward the target.',
-        'The masked loss measures occupancy on the grid and near the surface, plus squared distance on the surface.',
-      ] },
-      { step: 3, click: true, cue: 'Degree 2 → 3 · 250 steps per stage', lines: [
-        '(click) At degree 3 the fit can follow the uneven outline.',
-        'Each stage gets 250 Adam steps.',
-      ] },
-      { step: 4, click: true, cue: 'Degree 3 → 4 · highlight the tip', lines: [
-        '(click) Degree 4 picks up finer details.',
-        'We keep positive samples near distant tips so the fit cannot ignore them.',
-        'Small penalties keep the surface smooth and the centre inside.',
-      ] },
+      { step: 0, cue: 'Dog: PCA init, then degree stages 1 to 4', lines: [] },
     ],
   },
 

@@ -420,7 +420,6 @@ function toggleDrawer() {
 // the blank leader, and stop before the fade to white at the end of each clip.
 const cueFrames = {
   7: [75, 193, 310],                       // zones, gap, overhang
-  9: [54, 96, 147, 198, 300],             // target, affine, degrees 2, 3, 4
   10: [46, 87, 131, 164, 210, 263, 325],   // root, split, miss, tail, plane, undo, refine
   13: [48, 71, 94, 160, 205, 320],        // fixed, adaptive, L4, refine, covered, uncovered
 };

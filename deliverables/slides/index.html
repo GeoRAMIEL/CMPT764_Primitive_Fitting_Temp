@@ -198,14 +198,14 @@
 
 <!-- ============================== PART 3 · Speaker 3 · 2:30 ============================== -->
 
-<section class="slide" data-id="9" data-part="3" data-time="50" data-steps="4">
-  <header><h1>PCA init, masked loss, degree schedule</h1><span class="tag">init.py</span><span class="tag">fit.py</span></header>
-  <div class="body sv">
-    <video class="hero" src="./assets/manim/degree_schedule.mp4" preload="auto" muted playsinline aria-label="Animation: masked part target and the coarse-to-fine degree schedule"></video>
-    <ul class="pills">
-      <li data-step="1"><b>PCA init</b><span>s = √(5λ)</span></li>
-      <li data-step="2"><b>Masked loss</b><span>occ + surface + f²</span></li>
-      <li data-step="3"><b>250 steps</b><span>per degree stage</span></li>
+<section class="slide" data-id="9" data-part="3" data-time="50">
+  <header><h1>SH Primitive Optimization</h1></header>
+  <div class="body sopt">
+    <img src="./assets/dog_pipeline_opt.png" alt="One SH primitive fitted to the dog: PCA init (ellipsoid, c = 0), then stage 1 affine only, and stages 2 to 4 unlocking degrees 2, 3 and 4, 250 iterations each">
+    <ul>
+      <li>Optimization with PyTorch</li>
+      <li>Loss terms borrowed from ResFit</li>
+      <li>One SH Primitive optimized to fit each part</li>
     </ul>
   </div>
 </section>
