@@ -364,9 +364,8 @@ window.SLIDE_NOTES = {
       { step: 3, click: true, cue: 'Compare both shapes · overlap and rerun limits', lines: [
         '(click) Two more limits: primitive overlap is high, and runs are not bit-reproducible, so we report the best of 4 runs per shape.',
       ] },
-      { step: 4, click: true, cue: 'Lower the camera and show the command and takeaways', lines: [
-        '(click) An unseen shape needs one command and a few minutes, with default settings.',
-        'Our takeaway: organic parts suit SH, CAD parts suit SuperFrusta, and a hybrid is the next step.',
+      { step: 4, click: true, cue: 'Lower the camera and show the next steps', lines: [
+        '(click) Next, we want a hybrid representation, an adaptive maximum SH degree per primitive, hierarchical SH modulation, an overlap penalty in the joint refinement, and a superquadric base shape.',
         'Thank you, and we welcome your questions.',
       ] },
     ],
