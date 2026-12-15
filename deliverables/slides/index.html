@@ -234,13 +234,14 @@
 </section>
 
 <section class="slide" data-id="10" data-part="3" data-time="50" data-steps="6">
-  <header><h1>Adaptive tree split, joint refinement</h1><span class="tag">split.py</span></header>
-  <div class="body sv">
+  <header><h1>Adaptive Tree Split + Joint Refinement</h1></header>
+  <div class="body sv s8">
     <video class="hero" src="./assets/manim/adaptive_tree_split.mp4" preload="auto" muted playsinline aria-label="Animation: the part tree splits where the fit is poor, then a joint refinement closes seams"></video>
     <ul class="pills">
-      <li data-step="1"><b>Split if</b><span>IoU &lt; 0.8 or coverage &lt; 0.95</span></li>
-      <li data-step="3"><b>1.5179 → 0.0871</b><span>dog CD with coverage</span></li>
-      <li data-step="6"><b>Joint refine</b><span>hard-min union, 10–25 s</span></li>
+      <li data-step="1">Split if IoU &lt; 0.8 or coverage &lt; 0.95</li>
+      <li data-step="3">Fit sub parts or 2-means splits</li>
+      <li data-step="5">Undo split if IoU gain &lt; 0.02</li>
+      <li data-step="6">Final whole shape joint refinement</li>
     </ul>
   </div>
 </section>

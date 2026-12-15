@@ -231,7 +231,7 @@ window.SLIDE_NOTES = {
 
   '10': {
     label: 'Slide 8',
-    title: 'Adaptive tree split, joint refinement',
+    title: 'Adaptive Tree Split + Joint Refinement',
     speaker: 'Speaker 3',
     durationSec: 50,
     beats: [
