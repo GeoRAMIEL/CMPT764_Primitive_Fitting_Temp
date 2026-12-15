@@ -209,20 +209,19 @@ window.SLIDE_NOTES = {
 
   '7': {
     label: 'Slide 7',
-    title: 'Loss mask',
+    title: 'Optimization Loss',
     speaker: 'Speaker 3',
     durationSec: 45,
     beats: [
-      { step: 0, cue: 'Labels 1, 0 and −1 beside the slice of dog node 29', lines: [
+      { step: 0, cue: 'Labels 1, 0 and −1 · loss and regularizer terms', lines: [
         'Each part is fitted against its own labels on the sample points.',
         'Points in the part are 1, points outside the whole shape are 0, and points in any other part are minus 1.',
-        'The slice on the right shows dog node 29, with its cut face in pink.',
       ] },
-      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut · loss terms', lines: [
+      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut', lines: [
         '(click) If the other part counted as 0, crossing the cut would be penalised, so neighbouring primitives could only meet at the cut, and any mismatch would leave a gap.',
         'So the occupancy losses skip minus 1, and the surface loss uses only the outer surface of the part.',
       ] },
-      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap · same labels for IoU', lines: [
+      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap', lines: [
         '(click) Now the primitive can overhang into its neighbour for free, so neighbouring primitives overlap across the cut instead of having to meet exactly.',
         'The part IoU that decides a split uses the same labels.',
         'Next, the fit decides where to split.',

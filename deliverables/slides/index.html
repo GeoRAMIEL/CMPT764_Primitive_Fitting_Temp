@@ -211,21 +211,24 @@
 </section>
 
 <section class="slide" data-id="7" data-part="3" data-time="45" data-steps="2">
-  <header><h1>Loss mask</h1><span class="tag">targets.py</span><span class="tag">fit.py</span></header>
+  <header><h1>Optimization Loss</h1></header>
   <div class="body s6">
-    <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: labels 1 in part k, 0 outside the shape, minus 1 in another part; ignoring minus 1 lets the primitive overhang the cut instead of leaving a gap"></video>
-    <div class="side">
-      <figure class="crop">
-        <div class="crop-win"><img src="./assets/mesh-to-part-sdfs-dog.jpg" alt="Real SDF slice of dog node 29 with the cut face marked"></div>
-        <figcaption class="cap">dog node 29</figcaption>
-      </figure>
-      <div class="col">
-        <ul class="rules" data-step="1">
-          <li><span class="tag">occ</span> labels 1 and 0 only</li>
-          <li><span class="tag">surf</span> outer surface of part k</li>
-          <li data-step="2"><span class="tag">IoU</span> same labels, split test</li>
-        </ul>
-      </div>
+    <div class="labels-col">
+      <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: labels 1 in part k, 0 outside the shape, minus 1 in another part; ignoring minus 1 lets the primitive overhang the cut instead of leaving a gap"></video>
+      <p class="note-box">Per-part labels calculated from the part label volume from part_sdf, and an inside test on the mesh</p>
+    </div>
+    <div class="terms">
+      <h2>Losses <small>borrowed from ResFit</small></h2>
+      <ul>
+        <li><b>Grid occupancy</b> soft occupancy vs. label on grid points; fits the part's volume.<em>Mask: labels 1 and 0, −1 ignored</em></li>
+        <li><b>Surface-adjacent occupancy</b> the same on points jittered around the surface; sharpens the boundary.<em>Mask: labels 1 and 0, −1 ignored</em></li>
+        <li><b>Surface SDF</b> f² on the shape's surface samples; pulls the primitive's surface onto the part's.<em>Mask: part k's own outer surface</em></li>
+      </ul>
+      <h2>Regularizers</h2>
+      <ul>
+        <li><b>SH smoothness</b> Σ l(l+1)·c²; damps high-degree wiggles.<em>No mask</em></li>
+        <li><b>Centre inside</b> relu(part SDF at the centre); keeps the centre in part k, so the star shape holds.<em>Uses part k's SDF</em></li>
+      </ul>
     </div>
   </div>
 </section>

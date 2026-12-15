@@ -100,7 +100,7 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 | 5 (`6`) | 6 | Mesh → surface labels → seeds → one geodesic fill → node 29 → exploded parts |
 | Index 2 → 3 | 2 | Only the left viewport loops automatically. Over 8 seconds the ellipsoid fits a bent target, splits into two SH primitives and resets. Reduced motion holds the split. The two presenter beats stay manual. |
 | 6 (`9`) | 1 | Static fitting figure of the dog (`dog_pipeline_opt.png`) and three bullets |
-| 7 (`7`) | 3 | Loss mask: labels 1 / 0 / −1 → gap if −1 were 0 → free overhang, same labels for IoU |
+| 7 (`7`) | 3 | Optimization Loss: labels 1 / 0 / −1 → gap if −1 were 0 → free overhang; loss and regularizer terms stay on screen |
 | 8 (`10`) | 7 | Root → tree split → missed tail → tail recovered → plane → undo weak split → joint refinement |
 | Index 3 → 4 | 2 | Assembled dog → separated primitives |
 | 9 (`11`) | 2 | Static baseline table → ResFit table |
