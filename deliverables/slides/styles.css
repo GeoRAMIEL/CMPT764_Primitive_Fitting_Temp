@@ -184,9 +184,6 @@ header .tag { margin-bottom: 5px; font-size: 15px; }
 .pills li.red b { color: var(--c-red); }
 .pills li.ink { border-color: var(--c-ink); background: rgba(24, 28, 36, 0.05); }
 .pills li.ink b { color: var(--c-ink); }
-.pills li.next { border-color: var(--c-ink); background: var(--c-ink); }
-.pills li.next b { font-size: 21px; color: var(--c-bg); }
-.pills li.next span { color: rgba(255, 255, 255, 0.7); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
 
 video.hero {
   width: 100%;
@@ -235,35 +232,7 @@ video.hero {
 .io-arrow .flow { stroke: var(--c-blue); stroke-width: 3; }
 .io-arrow .head { fill: var(--c-blue); }
 
-/* ------------------------------------------------------------ slide 2 */
-
-/* Left: the fitted parts of the dog in 3D, the legend above and two numbers below. Right: the seam diagram. */
-.s2 { display: grid; grid-template-columns: 1fr 548px; gap: 24px; }
-.s2 .col { gap: 6px; }
-.legend { display: flex; gap: 22px; font-size: 15px; font-weight: 600; color: rgba(24, 28, 36, 0.7); }
-.legend span { display: flex; align-items: center; gap: 8px; }
-.legend span::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--c-blue); }
-.legend .cutface::before { background: var(--c-red); }
-.fails { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.fails li { display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; border-left-width: 4px; border-color: var(--c-ink); border-radius: 4px 12px 12px 4px; background: rgba(24, 28, 36, 0.05); }
-.fails b { font-size: 25px; line-height: 1.1; letter-spacing: -0.015em; }
-.fails span { font-size: 14px; color: rgba(24, 28, 36, 0.72); }
-.fails li.red { border-color: var(--c-red); background: rgba(178, 24, 43, 0.06); }
-.fails li.red b { color: var(--c-red); }
-.seam-box { display: flex; flex-direction: column; justify-content: center; gap: 22px; min-width: 0; }
-.seam { width: 100%; }
-.seam .gap { fill: var(--c-red); }
-.seam .wh { fill: var(--c-bg); }
-.seam .pa { fill: rgba(33, 102, 172, 0.88); }
-.seam .pb { fill: rgba(33, 102, 172, 0.5); }
-.seam .outline { stroke: var(--c-ink); stroke-width: 2.5; }
-.seam .cut { stroke: var(--c-ink); stroke-width: 2; stroke-dasharray: 6 5; }
-/* The click closes the don't-care seam and keeps it closed: both parts stay over the cut. */
-.slide[data-cur="1"] .seam .grow-a { animation: none; transform: translateX(44px); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-.slide[data-cur="1"] .seam .grow-b { animation: none; transform: translateX(-44px); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-.need { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--c-blue); }
-.need b { margin-right: 4px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(24, 28, 36, 0.55); }
-.need span { padding: 8px 14px; border-radius: 10px; background: rgba(33, 102, 172, 0.09); white-space: nowrap; }
+/* ------------------------------------------------------------ slide 3 (id 3): three tensions */
 
 /* Slide 3. Each click brings one more model pair and its caption into focus. */
 .tensions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: center; }
@@ -332,19 +301,17 @@ video.hero {
   transition: opacity 0.35s ease, transform var(--glide), box-shadow 0.35s ease;
 }
 .stages li.own { border-color: var(--c-blue); background: rgba(33, 102, 172, 0.07); }
-.stages li.fork { border-color: var(--c-red); background: rgba(178, 24, 43, 0.06); }
 .stages li + li::before { content: ''; position: absolute; left: 44px; top: -29px; width: 2px; height: 24px; background: rgba(24, 28, 36, 0.3); }
 .stages i { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; font-size: 22px; font-weight: 700; color: var(--c-bg); }
 .stages .own i { background: var(--c-blue); }
-.stages .fork i { background: var(--c-red); }
 .stages p { display: flex; flex-direction: column; gap: 4px; }
 .stages b { font-size: 27px; letter-spacing: -0.02em; }
 .stages span { font-size: 17px; color: rgba(24, 28, 36, 0.7); }
-/* From the first click on, only the stage of the current step is at full strength. */
+/* From the first click on, only the current stage is at full strength: steps 1-2 part_sdf, step 3 sh_fitting. */
 .slide:not([data-cur="0"]) .stages li { opacity: 0.4; }
 .slide[data-cur="1"] .stages li:nth-child(1),
-.slide[data-cur="2"] .stages li:nth-child(2),
-.slide[data-cur="3"] .stages li:nth-child(3) { opacity: 1; transform: translateX(10px) scale(1.04); box-shadow: 0 14px 34px rgba(24, 28, 36, 0.14); }
+.slide[data-cur="2"] .stages li:nth-child(1),
+.slide[data-cur="3"] .stages li:nth-child(2) { opacity: 1; transform: translateX(10px) scale(1.04); box-shadow: 0 14px 34px rgba(24, 28, 36, 0.14); }
 .s4 > .result { position: absolute; left: 6px; bottom: 16px; }
 
 /* ------------------------------------------------------------ section index */
@@ -408,29 +375,7 @@ video.hero {
 .s6 .col { gap: 16px; }
 .rules { display: flex; flex-direction: column; gap: 12px; font-size: 16px; font-weight: 600; }
 .rules .tag { margin-right: 4px; background: var(--c-blue); color: var(--c-bg); }
-.bug { padding: 10px 12px; border-left-width: 4px; border-color: var(--c-red); border-radius: 4px 10px 10px 4px; background: rgba(178, 24, 43, 0.06); font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--c-red); }
-.diff { padding: 10px 12px; border-radius: 10px; background: rgba(24, 28, 36, 0.045); font-size: 15px; color: rgba(24, 28, 36, 0.7); }
-.diff b { display: block; font-size: 24px; letter-spacing: -0.01em; color: var(--c-ink); }
 
-.s7 { display: grid; grid-template-columns: 1fr 276px; gap: 32px; }
-.s7 .pills { justify-content: center; }
-.bars { width: 100%; height: 100%; }
-.bars .axis { stroke: var(--c-ink); stroke-width: 1.5; }
-.bars .grid { stroke: rgba(24, 28, 36, 0.1); stroke-width: 1; }
-.bars .whole { fill: rgba(24, 28, 36, 0.62); }
-.bars .plain { fill: rgba(178, 24, 43, 0.5); }
-.bars .care { fill: var(--c-blue); }
-.bars rect.bar { transform-box: fill-box; transform-origin: 50% 100%; }
-/* The bars of a panel grow when the panel comes on screen. */
-.slide.active .bars g.is-on rect.bar { animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 45ms); }
-@keyframes grow { from { transform: scaleY(0); } }
-.bars text { text-anchor: middle; font-size: 13px; }
-.bars .val { font-weight: 700; fill: rgba(24, 28, 36, 0.7); }
-.bars .val.care { fill: var(--c-blue); }
-.bars .shape { font-size: 17px; font-weight: 700; }
-.bars .title { text-anchor: start; font-size: 16px; font-weight: 700; }
-.bars .key { text-anchor: start; font-size: 14px; fill: rgba(24, 28, 36, 0.74); }
-.bars .tick { text-anchor: end; fill: rgba(24, 28, 36, 0.55); }
 
 /* ------------------------------------------------------------ slides 9, 10, 13 (animation + cards) */
 
@@ -499,14 +444,12 @@ video.hero {
 /* ------------------------------------------------------------ backup B1, B2 */
 
 .sb1 { display: flex; flex-direction: column; justify-content: center; gap: 30px; }
-.matrix { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 18px; }
+.matrix { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
 .matrix article { display: flex; flex-direction: column; gap: 16px; min-height: 230px; padding: 24px 26px; border-top-width: 5px; border-radius: 6px 6px 16px 16px; font-size: 18px; line-height: 1.55; color: rgba(24, 28, 36, 0.78); }
 .matrix h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; font-size: 30px; letter-spacing: -0.02em; }
 .matrix h2 small { font-size: 17px; font-weight: 700; letter-spacing: 0; }
 .matrix .tag { margin-right: 6px; font-size: 16px; background: var(--c-bg); }
 .matrix .up { border-color: var(--c-ink); background: rgba(24, 28, 36, 0.05); }
-.matrix .fork { border-color: var(--c-red); background: rgba(178, 24, 43, 0.06); }
-.matrix .fork h2 { color: var(--c-red); }
 .matrix .own { border-color: var(--c-blue); background: rgba(33, 102, 172, 0.07); }
 .matrix .own h2 { color: var(--c-blue); }
 .matrix .own p { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }

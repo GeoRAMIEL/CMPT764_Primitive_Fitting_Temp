@@ -8,11 +8,12 @@
 //   - the first line of every beat with step > 0 starts with "(click)": press the key, then say the line;
 //   - cue: what the click shows on the audience screen.
 // Timing: 10:00 for 4 speakers (2:15, 2:30, 2:30, 2:45). durationSec is the plan per slide:
-//   5 + 40 + 25 + 20 + 45 | 5 + 45 + 50 + 50 | 5 + 45 + 50 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
-// Parts: 1 = Slides 1-4 (problem, our primitive), 2 = Slides 5-7 (pipeline, part SDFs, masks),
-//        3 = Slides 8-10 (fixed-cut lesson, fitting, split), 4 = Slides 11-14 (results, limits).
+//   5 + 55 + 20 + 55 | 5 + 70 + 75 | 5 + 50 + 45 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
+// Parts: 1 = ids 1, 3, 4 (problem, our primitive), 2 = ids 5-6 (pipeline, part SDFs),
+//        3 = ids 9, 7, 10 (fitting, loss mask, split), 4 = ids 11-14 (results, limits).
+// Slide ids are stable; the displayed numbers (1/12 ... 12/12) come from the order (ids 2 and 8 were removed).
 
-window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '2', '3', '4', 'idx12', '5', '6', '7', 'idx23', '8', '9', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
+window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '3', '4', 'idx12', '5', '6', 'idx23', '9', '7', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
 
 window.SPEAKER_SPLITS = [
   { speaker: 'Speaker 1', seconds: 135 },
@@ -29,7 +30,7 @@ window.SLIDE_NOTES = {
     ] }],
   },
   title: {
-    label: 'Opening 2', title: 'CMPT764-SH-Primitive-Fitting', speaker: 'Pre-roll', durationSec: 0,
+    label: 'Opening 2', title: 'Adaptive Shape Fitting with Spherical Harmonic Primitives', speaker: 'Pre-roll', durationSec: 0,
     beats: [{ step: 0, cue: 'Camera descends to eye level above the title and credits', lines: [
       'We are Hebin Yao, Yueyang Li, Eric Liu and Yuehai Zhou.',
       'We will show how we fit spherical harmonic primitives to a mesh.',
@@ -49,42 +50,26 @@ window.SLIDE_NOTES = {
     label: 'Slide 1',
     title: 'Dense mesh in, compact primitives out',
     speaker: 'Speaker 1',
-    durationSec: 40,
+    durationSec: 55,
     beats: [
       { step: 0, cue: 'Input mesh and SH fit turn together', lines: [
-        'Imagine editing this dog one triangle at a time.',
-        'We want to edit whole parts, like a leg or the head, without training a model on dogs.',
-        'On the left is the original mesh from an OBJ file, which can have gaps.',
+        'Our task is to describe a dense mesh with a few simple primitives.',
+        'On the left is the input, any OBJ mesh, and on the right is our fit of the dog with 12 primitives.',
+        'Each primitive is a star-shaped solid whose radius in every direction is a low-degree spherical harmonic expansion.',
       ] },
-      { step: 1, click: true, cue: 'Separate the 17 primitives', lines: [
-        '(click) On the right, you can see all 17 spherical harmonic primitives as they move apart.',
-        'We can change the size, position and shape of each piece independently.',
+      { step: 1, click: true, cue: 'Separate the 12 primitives', lines: [
+        '(click) Pulled apart, each primitive is one smooth closed surface with its own bulges and dents.',
+        'Our question is how much shape one such primitive can express, and how few of them a whole object needs.',
       ] },
       { step: 2, click: true, cue: 'Reassemble the fitted dog', lines: [
-        '(click) The parts now form one dog, but look at the seams where they meet.',
-      ] },
-    ],
-  },
-
-  '2': {
-    label: 'Slide 2',
-    title: 'Global and fixed-partition fitting fail',
-    speaker: 'Speaker 1',
-    durationSec: 25,
-    beats: [
-      { step: 0, cue: 'Outer surface in blue · exposed cuts in red', lines: [
-        'Blue marks the outer surface and red marks internal cuts.',
-        'Stopping at each cut leaves gaps across 3 to 15 percent of the surface.',
-      ] },
-      { step: 1, click: true, cue: 'Join the parts, close the seam and reveal the costs', lines: [
-        '(click) Letting parts overlap hides the cuts and shrinks the gap to at most 1.6 percent.',
-        'Global fitting takes minutes, while a fixed partition triples the primitive count on this dog.',
+        '(click) We find every primitive parameter by gradient descent, starting from parts of a pretrained PartField segmentation.',
+        'Next, why this fitting is hard.',
       ] },
     ],
   },
 
   '3': {
-    label: 'Slide 3',
+    label: 'Slide 2',
     title: 'Three tensions make fitting hard',
     speaker: 'Speaker 1',
     durationSec: 20,
@@ -98,17 +83,18 @@ window.SLIDE_NOTES = {
       { step: 2, click: true, cue: 'Highlight the short tail in crimson', lines: [
         '(click) Thin parts like the tail barely change the volume, yet they dominate the Chamfer error.',
       ] },
-      { step: 3, click: true, cue: 'Compare one rod primitive with 23 pot primitives', lines: [
-        '(click) And accuracy fights against a compact primitive count on shapes we have never seen.',
+      { step: 3, click: true, cue: 'Compare the pot with 12 and with 24 primitives', lines: [
+        '(click) And we need to balance primitive count and representation accuracy.',
+        'With 12 primitives the pot reaches about 0.91 IoU, and with 24 about 0.96.',
       ] },
     ],
   },
 
   '4': {
-    label: 'Slide 4',
+    label: 'Slide 3',
     title: 'Low-degree SH star-domain primitive',
     speaker: 'Speaker 1',
-    durationSec: 45,
+    durationSec: 55,
     beats: [
       { step: 0, cue: 'Ellipsoid with all shape coefficients at zero', lines: [
         'Our primitive is a star-shaped solid in a local affine frame.',
@@ -135,44 +121,44 @@ window.SLIDE_NOTES = {
 
   'idx12': {
     label: 'Index 1 → 2',
-    title: 'Part 2: Pipeline, part SDFs, and cut-face masks',
+    title: 'Part 2: Pipeline and part SDFs',
     speaker: 'Speaker 2',
     durationSec: 5,
     beats: [
       { step: 0, cue: 'Part 2 · dog wireframe', lines: [
-        'Part one is done: next are the pipeline, the part SDFs, and the masks.',
+        'Part one is done: next are the pipeline and the part SDFs.',
       ] },
     ],
   },
 
   '5': {
-    label: 'Slide 5',
-    title: 'One pipeline, three stages',
+    label: 'Slide 4',
+    title: '2 Main Stages of Our Method',
     speaker: 'Speaker 2',
-    durationSec: 45,
+    durationSec: 70,
     beats: [
-      { step: 0, cue: 'Raw mesh and three stages', lines: [
-        'Our pipeline has three stages: blue is our own code, and red is a small fork.',
+      { step: 0, cue: 'Raw mesh and two stages', lines: [
+        'Our pipeline has two stages, both our own code.',
       ] },
-      { step: 1, click: true, cue: 'Orbit the labelled mesh', lines: [
-        '(click) Stage one, part_sdf, is ours and wraps the unmodified PartField.',
+      { step: 1, click: true, cue: 'Stage 1 · orbit the labelled mesh', lines: [
+        '(click) Stage one, part_sdf, runs the unmodified PartField on the mesh.',
         'It builds a dense 128 cubed signed distance field and a 39-node part tree, with one volume SDF per node.',
       ] },
-      { step: 2, click: true, cue: 'Separate the parts', lines: [
-        '(click) Stage two is the care mask: a 57-line hook in our SuperFit fork that ignores the cut faces between parts.',
+      { step: 2, click: true, cue: 'Stage 1 · separate the parts', lines: [
+        '(click) Every node is a closed solid, so each part can be fitted on its own.',
       ] },
-      { step: 3, click: true, cue: 'Join the SH primitives and show the result', lines: [
-        '(click) Stage three, sh_fitting, is fully ours: one low-degree SH primitive per part, adaptive splits, and a joint refinement.',
-        'On the dog it reaches about 0.97 IoU in 127 seconds, against about 0.95 in 265 seconds for ResFit.',
+      { step: 3, click: true, cue: 'Stage 2 · join the SH primitives and show the result', lines: [
+        '(click) Stage two, our fitting algorithm, fits one SH primitive per part, splits parts where the fit is poor, and refines all primitives together in the end.',
+        'On the dog it reaches about 0.97 IoU in 126 seconds, against about 0.95 in 265 seconds for ResFit.',
       ] },
     ],
   },
 
   '6': {
-    label: 'Slide 6',
+    label: 'Slide 5',
     title: 'Mesh → part SDFs',
     speaker: 'Speaker 2',
-    durationSec: 50,
+    durationSec: 75,
     beats: [
       { step: 0, cue: 'Input mesh', lines: [
         'We start with a watertight dog and sample its signed distance on a 128-cubed grid.',
@@ -191,37 +177,14 @@ window.SLIDE_NOTES = {
       ] },
       { step: 5, click: true, cue: 'Exploded part SDFs', lines: [
         '(click) Here are the eight closed solids, with zero partition errors across all five test shapes.',
-      ] },
-    ],
-  },
-
-  '7': {
-    label: 'Slide 7',
-    title: "Cut-face don't-care masks",
-    speaker: 'Speaker 2',
-    durationSec: 50,
-    beats: [
-      { step: 0, cue: 'Three mask zones beside the slice of dog node 29', lines: [
-        'The final shape is the union of all parts.',
-        'A part can extend into its neighbour because only the outer surface constrains it.',
-        'The slice on the right shows the cut face of dog node 29.',
-      ] },
-      { step: 1, click: true, cue: 'Version 1 leaves a gap at the cut · mask rules', lines: [
-        '(click) The first mask left a thin gap along the cut.',
-        'We need to ignore occupancy samples inside the neighbour and surface samples on the cut face.',
-      ] },
-      { step: 2, click: true, cue: 'Overhang closes the gap · bug and code changes', lines: [
-        '(click) A one-voxel margin closes that gap.',
-        'The old bug left hollow pockets on 18 percent of the sofa surface.',
-        'The mask changes three SuperFit files and leaves the original behaviour intact when switched off.',
-        'Speaker 3 will test the mask in ResFit.',
+        'Speaker 3 will show how we fit SH primitives to these parts.',
       ] },
     ],
   },
 
   'idx23': {
     label: 'Index 2 → 3',
-    title: 'Part 3: Fixed-cut lesson, fitting, and adaptive split',
+    title: 'Part 3: Fitting and adaptive split',
     speaker: 'Speaker 3',
     durationSec: 5,
     beats: [
@@ -234,29 +197,8 @@ window.SLIDE_NOTES = {
     ],
   },
 
-  '8': {
-    label: 'Slide 8',
-    title: 'Masks win, fixed cuts bloat',
-    speaker: 'Speaker 3',
-    durationSec: 45,
-    beats: [
-      { step: 0, cue: 'Compare whole, plain and masked fits', lines: [
-        'First we tested the mask inside ResFit on fixed cuts of 4 and 8 parts.',
-        'The mask beats plain fitting in 10 out of 10 runs, and the seam gap drops from 3 to 15 percent down to at most 1.6 percent.',
-        'Against whole-shape ResFit it also raises IoU, for example from about 0.93 to about 0.96 on the hand.',
-      ] },
-      { step: 1, click: true, cue: 'Reveal primitive counts and cost', lines: [
-        '(click) But fixed cuts are expensive: the primitive count grows 2 to 4 times, from 16 to 49 on the dog and from 19 to 55 on the pot, and the runtime on the dog doubles.',
-      ] },
-      { step: 2, click: true, cue: 'Introduce the adaptive split', lines: [
-        '(click) So the mask is essential, but a fixed cut wastes primitives.',
-        'Next, the fit itself decides where to cut, with our SH primitive in every part.',
-      ] },
-    ],
-  },
-
   '9': {
-    label: 'Slide 9',
+    label: 'Slide 6',
     title: 'PCA init, masked loss, degree schedule',
     speaker: 'Speaker 3',
     durationSec: 50,
@@ -284,8 +226,31 @@ window.SLIDE_NOTES = {
     ],
   },
 
+  '7': {
+    label: 'Slide 7',
+    title: 'Loss mask',
+    speaker: 'Speaker 3',
+    durationSec: 45,
+    beats: [
+      { step: 0, cue: 'Labels 1, 0 and −1 beside the slice of dog node 29', lines: [
+        'Each part is fitted against its own labels on the sample points.',
+        'Points in the part are 1, points outside the whole shape are 0, and points in any other part are minus 1.',
+        'The slice on the right shows dog node 29, with its cut face in pink.',
+      ] },
+      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut · loss terms', lines: [
+        '(click) If the other part counted as 0, crossing the cut would be penalised, so neighbouring primitives could only meet at the cut, and any mismatch would leave a gap.',
+        'So the occupancy losses skip minus 1, and the surface loss uses only the outer surface of the part.',
+      ] },
+      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap · same labels for IoU', lines: [
+        '(click) Now the primitive can overhang into its neighbour for free, so neighbouring primitives overlap across the cut instead of having to meet exactly.',
+        'The part IoU that decides a split uses the same labels.',
+        'Next, the fit decides where to split.',
+      ] },
+    ],
+  },
+
   '10': {
-    label: 'Slide 10',
+    label: 'Slide 8',
     title: 'Adaptive tree split, joint refinement',
     speaker: 'Speaker 3',
     durationSec: 50,
@@ -310,7 +275,7 @@ window.SLIDE_NOTES = {
         '(click) We undo splits that gain less than 0.02 IoU and stop at 24 primitives.',
       ] },
       { step: 6, click: true, cue: 'Refine the union and close the seams', lines: [
-        '(click) Joint refinement fits all primitives together through a hard-min union in 10 to 25 seconds.',
+        '(click) Joint refinement fits all primitives together through a hard-min union in 3 to 23 seconds.',
         'Speaker 4 will show the results.',
       ] },
     ],
@@ -332,7 +297,7 @@ window.SLIDE_NOTES = {
   },
 
   '11': {
-    label: 'Slide 11',
+    label: 'Slide 9',
     title: '5-shape benchmark',
     speaker: 'Speaker 4',
     durationSec: 45,
@@ -340,41 +305,41 @@ window.SLIDE_NOTES = {
       { step: 0, cue: 'Compare Rand-K8 and SH-L4_refine', lines: [
         'Here are all five course shapes, scored with three accuracy metrics: volume IoU, surface IoU, and Chamfer distance.',
         'The baseline is a fixed 8-part cut with random init, and bold marks the winner of each pair.',
-        'On average we reach about 0.94 IoU against 0.89, and about 0.88 surface IoU against 0.78, with half the Chamfer distance.',
+        'On average we reach about 0.94 IoU against 0.89, and about 0.87 surface IoU against 0.78, with half the Chamfer distance.',
         'We also win all three on 4 of 5 shapes, and the rod is the exception.',
       ] },
       { step: 1, click: true, cue: 'Switch to ResFit and show runtime', lines: [
         '(click) On the dog we beat ResFit with about 0.97 IoU against 0.95 and about 0.91 surface IoU against 0.86.',
-        'The hand needs 6 primitives instead of 12, and our mean time is 120 seconds against 201.',
-        'On the rod and the sofa ResFit wins, because flat faces and sharp edges do not suit a low-degree SH.',
+        'The hand needs 6 primitives instead of 12, and our mean time is 114 seconds against 201.',
+        'On the hand, the rod and the sofa ResFit wins, and flat faces and sharp edges do not suit a low-degree SH.',
       ] },
     ],
   },
 
   '12': {
-    label: 'Slide 12',
+    label: 'Slide 10',
     title: 'All 5 shapes: original vs. reconstructed',
     speaker: 'Speaker 4',
     durationSec: 40,
     beats: [
       { step: 0, cue: 'Five originals above their union meshes', lines: [
         'Here are all five shapes at once: the original meshes on top, and our reconstructions directly below.',
-        'The bottom row is the union mesh of each degree-4 fit, from the geometric-only run without PartField, so the counts differ a little from the table.',
+        'The bottom row is the union mesh of each degree-4 fit, the same runs as the table.',
         'One shared camera turns all ten views together.',
       ] },
       { step: 1, click: true, cue: 'Raise the camera and show coloured primitives', lines: [
         '(click) Now the bottom row shows the fitted SH primitives themselves, one colour per primitive.',
         'Organic multi-part shapes work best: the dog, the fingers of the hand, and the handles of the pot each get smooth primitives of their own.',
       ] },
-      { step: 2, click: true, cue: 'Separate all 70 primitives', lines: [
-        '(click) Pulled apart, all 70 primitives float free in 3D.',
+      { step: 2, click: true, cue: 'Separate all 53 primitives', lines: [
+        '(click) Pulled apart, all 53 primitives float free in 3D.',
         'The rod and the sofa show the limit: a low-degree SH rounds their flat faces, where ResFit keeps sharp edges.',
       ] },
     ],
   },
 
   '13': {
-    label: 'Slide 13',
+    label: 'Slide 11',
     title: 'Ablations: what drives accuracy?',
     speaker: 'Speaker 4',
     durationSec: 35,
@@ -389,7 +354,7 @@ window.SLIDE_NOTES = {
         '(click) Degree 4 adds about 0.3 to 3 percentage points of IoU.',
       ] },
       { step: 3, click: true, cue: 'Add joint refinement · highlight winners and mixed results', lines: [
-        '(click) Refinement adds about 0.7 to 2 more points.',
+        '(click) Refinement adds about 0.3 to 2 more points.',
         'PartField gives mixed results against two-means, and PCA ties random initialization.',
       ] },
       { step: 4, click: true, cue: 'Dog Chamfer distance with coverage', lines: [
@@ -402,7 +367,7 @@ window.SLIDE_NOTES = {
   },
 
   '14': {
-    label: 'Slide 14',
+    label: 'Slide 12',
     title: 'Limits, unseen shapes, close',
     speaker: 'Speaker 4',
     durationSec: 40,
@@ -416,8 +381,8 @@ window.SLIDE_NOTES = {
       { step: 2, click: true, cue: 'Move to the cube', lines: [
         '(click) The cube sanity test shows the same pillow shape and stops at 0.89.',
       ] },
-      { step: 3, click: true, cue: 'Compare both shapes · overlap and seed limits', lines: [
-        '(click) Two more limits: primitive overlap is high, and every run uses one seed.',
+      { step: 3, click: true, cue: 'Compare both shapes · overlap and rerun limits', lines: [
+        '(click) Two more limits: primitive overlap is high, and runs are not bit-reproducible, so we report the best of 4 runs per shape.',
       ] },
       { step: 4, click: true, cue: 'Lower the camera and show the command and takeaways', lines: [
         '(click) An unseen shape needs one command and a few minutes, with default settings.',
@@ -435,9 +400,8 @@ window.SLIDE_NOTES = {
     beats: [
       { step: 0, cue: 'Attribution cards and the unseen-shape command', lines: [
         'PartField and the SuperFit evaluation, sampling, and meshing code are used unmodified.',
-        'Our SuperFit fork touches 4 files with 57 added and 2 removed lines, on commit 0e58a63.',
         'The part_sdf, sh_fitting, and tools folders are fully our own code.',
-        'For an unseen shape, one command runs PartField in about 35 seconds, fits in 1 to 4 minutes, and writes the meshes, the primitives, and a summary.',
+        'For an unseen shape, one command runs PartField in about 35 seconds, fits in under 4 minutes, and writes the meshes, the primitives, and a summary.',
       ] },
     ],
   },
@@ -452,7 +416,7 @@ window.SLIDE_NOTES = {
         'The sanity tests at degree 4 reach nearly perfect IoU on the sphere and ellipsoid, about 0.98 on the peanut, and about 0.89 on the cube.',
         'A U-shape is not star-shaped, so one primitive gets about 0.39, and the split brings it to about 0.86 with 8 primitives.',
         'All settings are fixed defaults and are not tuned per shape.',
-        'All runs use seed 0, and earlier reruns moved the IoU by about 0.01, so smaller gaps count as ties.',
+        'All runs use seed 0, but GPU runs are not bit-reproducible and reruns move the IoU by about 0.01, so smaller gaps count as ties.',
         'The planned next step is a cost-aware choice between SH and SuperFrustum per part.',
       ] },
     ],

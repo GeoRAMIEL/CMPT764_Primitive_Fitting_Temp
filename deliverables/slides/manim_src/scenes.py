@@ -168,15 +168,21 @@ class CutFaceDontCare(PaletteScene):
         prim_style = dict(color=BLUE, stroke_width=5, fill_color=BLUE, fill_opacity=0.45)
         prim = poly(v1_pts, **prim_style)
         prim_fix = poly(fix_pts, **prim_style)
-        gap = Difference(poly(k_pts), poly(v1_pts), color=RED, stroke_width=3,
-                         fill_color=RED, fill_opacity=0.15)
+        # The band between the shifted and the true cut, clipped to the outline. (A Difference of
+        # k_pts and v1_pts shares the outer arc, and Manim's boolean op then shades a wedge of part k.)
+        ys = np.linspace(cy - 3.2, cy + 3.2, 160)
+        band = np.vstack([np.c_[cut(ys) - GAP, ys], np.c_[cut(ys[::-1]), ys[::-1]]])
+        gap = Intersection(poly(band), poly(blob(600)), color=RED, stroke_width=3,
+                           fill_color=RED, fill_opacity=0.15)
         for z, m in enumerate([zone_k, zone_n, hatch_n, prim, gap, cut_face, outline]):
             m.set_z_index(z)
 
-        lab_k = VGroup(T("Part k", 34, INK, BOLD), T("target = 1", 26)).arrange(DOWN, buff=0.14)
+        # The three labels of sh_fitting's PartSet.labels() (sh_prim/targets.py) for part k
+        lab_k = VGroup(T("Part k", 34, INK, BOLD), T("label 1", 26)).arrange(DOWN, buff=0.14)
         lab_k.move_to([-2.35, cy, 0])
-        lab_n = backed(T("don't-care", 28, RED, BOLD)).move_to([3.25, cy - 0.1, 0])
-        lab_o = T("Outside: target = 0", 26).move_to([-4.9, 3.0, 0])
+        lab_n = backed(VGroup(T("Other part", 28, RED, BOLD), T("label −1", 24, RED)).arrange(DOWN, buff=0.1))
+        lab_n.move_to([3.25, cy - 0.1, 0])
+        lab_o = T("Outside the shape: label 0", 26).move_to([-4.2, 3.0, 0])
         VGroup(lab_k, lab_n, lab_o).set_z_index(10)
 
         def header(s, color):
@@ -188,27 +194,27 @@ class CutFaceDontCare(PaletteScene):
                           max_tip_length_to_length_ratio=0.12)
             return VGroup(lab, arrow).set_z_index(10)
 
-        head = header("Label zones", INK)
-        head_v1 = header("v1 bug: R > −τ", RED)
-        head_fix = header("Fixed: R > 0", BLUE)
+        head = header("Labels of part k", INK)
+        head_v1 = header("If −1 were 0", RED)
+        head_fix = header("−1 is ignored", BLUE)
         ylo = k_pts[n_arc + 14, 1]
-        call_v1 = callout("18% gap", RED, [cut(ylo) - GAP / 2, ylo, 0])
-        call_fix = callout("seam gap ≤ 1.6%", BLUE, [cut(ylo + 0.25) + 0.05, ylo + 0.25, 0])
+        call_v1 = callout("gap at the cut", RED, [cut(ylo) - GAP / 2, ylo, 0])
+        call_fix = callout("free overhang", BLUE, [cut(ylo + 0.25) + 0.05, ylo + 0.25, 0])
 
-        # Phase 1: the three label zones
+        # Phase 1: the three labels (1 in part k, 0 outside the shape, -1 in another part)
         self.wait(0.2)
         self.play(Create(outline), FadeIn(zone_k), FadeIn(zone_n), FadeIn(head), run_time=0.9)
         self.play(Create(cut_face), LaggedStart(*[Create(l) for l in hatch_n], lag_ratio=0.03),
                   LaggedStart(FadeIn(lab_k), FadeIn(lab_n), FadeIn(lab_o), lag_ratio=0.3), run_time=1.1)
         self.wait(1.1)
 
-        # Phase 2: v1 leaves a hollow band at the cut face
+        # Phase 2: counterfactual: with the other part labelled 0, the primitive stops short of the cut
         self.play(*xfade(head, head_v1), DrawBorderThenFill(prim), run_time=1.0)
         self.play(FadeIn(gap), FadeIn(call_v1), run_time=0.4)
         self.play(gap.animate(rate_func=pulses(3)).set_fill(opacity=0.9), run_time=1.6)
         self.wait(0.3)
 
-        # Phase 3: fixed rule lets the primitive overhang into the don't-care zone
+        # Phase 3: -1 points are left out of the occupancy losses, so the primitive may overhang
         self.play(*xfade(head_v1, head_fix), FadeOut(call_v1), run_time=0.5)
         self.play(Transform(prim, prim_fix), FadeOut(gap), run_time=1.5, rate_func=smooth)
         self.play(FadeIn(call_fix), run_time=0.4)
@@ -487,7 +493,7 @@ class AdaptiveTreeSplit(PaletteScene):
         self.wait(0.2)
 
         # 6. joint refinement of the hard-min union closes the seams
-        c7 = cap("joint refine", "up to +0.015 IoU")
+        c7 = cap("joint refine", "up to +0.022 IoU")
         self.play(*xfade(c6, c7[0]), FadeIn(seams), run_time=0.6)
         self.play(Transform(p_head, refined["head"]), Transform(p_tail, refined["tail"]),
                   Transform(p_rear, refined["rear"]), Transform(p_front, refined["front"]),
@@ -498,12 +504,13 @@ class AdaptiveTreeSplit(PaletteScene):
 
 # ---------------------------------------------------------------- Slide 12
 SHAPES = ["dog", "hand", "pot", "sofa", "rod"]
-# IoU@128 from sh_fitting/RESULTS.md (2026-12-12, one seed)
+# IoU@128 from sh_fitting/RESULTS.md (2026-12-12, one seed); SH-L4_refine from
+# outputs/sh_fitting/best_L4_refine_2026-12-15 (best of 4 runs per shape)
 IOU = [
     ("no_split_K8", BLUE, 0.30, [0.8894, 0.8949, 0.8732, 0.7861, 0.9725]),
     ("SH-default", BLUE, 0.55, [0.9497, 0.8988, 0.9185, 0.9382, 0.8831]),
     ("SH-L4", BLUE, 0.85, [0.9526, 0.9140, 0.9475, 0.9431, 0.9033]),
-    ("SH-L4_refine", RED, 1.00, [0.9654, 0.9209, 0.9607, 0.9583, 0.9119]),
+    ("SH-L4_refine", RED, 1.00, [0.9658, 0.9217, 0.9642, 0.9513, 0.9066]),
 ]
 DOG_CD = {"SH-default": 0.0871, "SH-iou_only": 1.5179}  # CD@2048
 

@@ -6,12 +6,12 @@ This directory holds the final presentation and report materials for the CMPT 46
 
 - `slides/` — Presentation draft, the HTML slide deck, and slide-ready figures.
   - `slide-draft.md`: Grounded page-by-page 10-minute (4-speaker) slide outline, timing table, backup Q&A slides, and pre-talk asset checklist.
-  - HTML deck (22 slides and 68 beats, including 2 untimed openings, 4 five-second section indexes, 14 content slides and 2 untimed Q&A backups):
-    - `index.html`: The running order is `orbit`, `title`, `idx01`, 1–4, `idx12`, 5–7, `idx23`, 8–10, `idx34`, 11–14, `b1`, `b2`.
+  - HTML deck (20 slides and 63 beats, including 2 untimed openings, 4 five-second section indexes, 12 content slides and 2 untimed Q&A backups):
+    - `index.html`: The running order is `orbit`, `title`, `idx01`, 1–3, `idx12`, 4–5, `idx23`, 6–8, `idx34`, 9–12, `b1`, `b2`. Slide numbers are counted from the order, while each slide keeps its `data-id`: Slides 2–5 are ids `3`–`6`, Slides 6, 7, 8 are ids `9`, `7`, `10` (the loss-mask slide, id `7`, follows the fitting slide), and Slides 9–12 are ids `11`–`14`. Ids `2` (fitting failures) and `8` (part-wise ResFit) were removed. The ids in `app.js` and `notes_data.js` are unchanged.
     - `presenter.html`: Presenter View, a second window for the speaker (key `S`). It also opens alone by double-click.
-    - `notes_data.js` groups the speaker notes for all 22 slides by click step in `window.SLIDE_NOTES`. Each line holds one sentence. The four speakers have 2:15, 2:30, 2:30 and 2:45, including their five-second indexes. Speaker 1 spends 5 seconds on `idx01`, then 40, 25, 20 and 45 seconds on Slides 1–4.
+    - `notes_data.js` groups the speaker notes for all 20 slides by click step in `window.SLIDE_NOTES`. Each line holds one sentence. The four speakers have 2:15, 2:30, 2:30 and 2:45, including their five-second indexes. Speaker 1 spends 5 seconds on `idx01`, then 55, 20 and 55 seconds on Slides 1–3.
     - `styles.css`: Layout and the four deck colours (`#FFFFFF`, `#181C24`, `#2166AC`, `#B2182B`); one font stack.
-    - `app.js`: Classic script (no `import`, no `fetch`). Navigation, click steps, footer progress strip, speaker timer, link to the Presenter View, notes drawer, video control, Slide 8 chart, Slide 11 table (two views), 3D scenes.
+    - `app.js`: Classic script (no `import`, no `fetch`). Navigation, click steps, footer progress strip, speaker timer, link to the Presenter View, notes drawer, video control, Slide 9 table (id `11`, two views), 3D scenes.
     - `webgpu_engine.js`: Classic script; exposes `window.Slide3D`. Live 3D viewports. WebGPU (WGSL) first; WebGL2, then Canvas 2D, only when WebGPU is not available. Both shader sets have the same look: floor grid with contact shadow, three-point light with rim light and highlight, wireframe overlay, and parts that move apart and join again. The spherical-harmonic (SH) basis `Y_lm`, degrees 2..4, is evaluated in the vertex shader. A viewport can also draw a grid of scenes (`setGrid`) in one canvas with one camera for all cells; Slide 12 uses a 5 × 2 grid. On a software WebGL2 renderer (no GPU) the engine does not use multisampling, so the views stay at 60 frames per second.
     - `serve.py`: Optional local server (Python 3 standard library) with Range support for the `.mp4` files.
   - `assets/`: Ready slide figures. Names are lowercase, hyphen-separated, and describe the content.
@@ -34,7 +34,7 @@ This directory holds the final presentation and report materials for the CMPT 46
 
 ## Grounding & Verification
 
-All method descriptions, module paths, and experimental metrics in this directory trace directly to the repository source and logged results (`sh_fitting/RESULTS.md`, `sh_fitting/README.md`, `part_sdf/partfield_sdf/README.md`, `tools/PARTWISE_RESFIT.md`, and `superfit` commit `0e58a63`). Unrendered figures and pending experiments are marked explicitly as `[TODO]`.
+All method descriptions, module paths, and experimental metrics in this directory trace directly to the repository source and logged results (`sh_fitting/RESULTS.md`, `sh_fitting/README.md`, `part_sdf/partfield_sdf/README.md`, `tools/PARTWISE_RESFIT.md`, and `outputs/sh_fitting/best_L4_refine_2026-12-15`). Unrendered figures and pending experiments are marked explicitly as `[TODO]`.
 
 ## Slide Deck
 
@@ -57,7 +57,7 @@ Most slides show their content in steps. One key press shows the next step; afte
 | `→` / `Space` / `PageDown` / mouse click | Next click step, then next slide |
 | `←` / `PageUp` | Previous click step, then previous slide (at its last step) |
 | `Shift` + `→` / `←` | Next / previous slide, all steps skipped |
-| `Home` / `End` | First slide / Slide 14 (press `End` again for Backup B2) |
+| `Home` / `End` | First slide / Slide 12 (press `End` again for Backup B2) |
 | `1`–`4` | First content slide of Part 1–4 |
 | `B` | Backup B1 |
 | `S` | Open the Presenter View in a second window (also: the `Presenter` button, top left) |
@@ -75,7 +75,7 @@ The five models share a continuous orbit across `#orbit` and `#title`. Next lowe
 
 Press `S` on the deck. Put the deck window on the projector and the Presenter View on your own screen. The two windows stay in step in both directions (`window.postMessage`, which works from `file://`; with `serve.py`, a Presenter View in another tab links by `BroadcastChannel`).
 
-- Top bar: `10:00` countdown, the speaker who owns the open slide with that speaker's time slot (red when the slot is used up), `Slide 5 / 14 · Beat 2 / 4`, and the buttons `Play`/`Pause`, `Reset`, `Prev`, `Next (click)`.
+- Top bar: `10:00` countdown, the speaker who owns the open slide with that speaker's time slot (red when the slot is used up), `Slide 5 / 13 · Beat 2 / 4`, and the buttons `Play`/`Pause`, `Reset`, `Prev`, `Next (click)`.
 - Left: the open slide (title, speaker, planned time, what the audience sees now) and `Up Next` (what the next key press shows).
 - Right: the notes, one sentence per line. A red `(click)` mark means: press the key, then say the line. The active beat has a blue left border, and the view scrolls to it. Click a beat to move the deck to that step.
 - Keys in the Presenter View: `→` / `Space` next step, `←` previous step, `Shift` + arrow for a whole slide, `P` play or pause, `R` reset.
@@ -92,33 +92,31 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 | Opening 2 | 1 | Camera descends to 8° over 1.15 s with `cubic-bezier(0.16, 1, 0.3, 1)`. Back reverses the move |
 | Index 1 | 1 | Highlight Problem & Primitive beside the assembled dog. Drag to turn it. |
 | 1 | 3 | Mesh and fit with a stationary arrow → separate primitives → reassemble the dog |
-| 2 | 2 | Open seam with no pulse → close seam and join the dog |
-| 3 | 4 | Quiet preview → dog and sofa → dog tail → rod and pot |
-| 4 | 5 | Ellipsoid → degree 2 → degree 3 → degree 4 → parameter count |
+| 2 (`3`) | 4 | Quiet preview → dog and sofa → dog tail → pot with 12 and 24 primitives |
+| 3 (`4`) | 5 | Ellipsoid → degree 2 → degree 3 → degree 4 → parameter count |
 | Index 1 → 2 | 1 | Dog wireframe and fixed section highlight |
-| 5 | 4 | Mesh → labelled parts → separate parts → joined fit |
-| 6 | 6 | Mesh → surface labels → seeds → one geodesic fill → node 29 → exploded parts |
-| 7 | 3 | Mask zones → version 1 gap → closed gap |
+| 4 (`5`) | 4 | Mesh → labelled parts → separate parts → joined fit |
+| 5 (`6`) | 6 | Mesh → surface labels → seeds → one geodesic fill → node 29 → exploded parts |
 | Index 2 → 3 | 2 | Only the left viewport loops automatically. Over 8 seconds the ellipsoid fits a bent target, splits into two SH primitives and resets. Reduced motion holds the split. The two presenter beats stay manual. |
-| 8 | 3 | Static IoU bars → primitive counts → adaptive split prompt |
-| 9 | 5 | Masked target → affine → degree 2 → degree 3 → degree 4 and tip |
-| 10 | 7 | Root → tree split → missed tail → tail recovered → plane → undo weak split → joint refinement |
+| 6 (`9`) | 5 | Masked target → affine → degree 2 → degree 3 → degree 4 and tip |
+| 7 (`7`) | 3 | Loss mask: labels 1 / 0 / −1 → gap if −1 were 0 → free overhang, same labels for IoU |
+| 8 (`10`) | 7 | Root → tree split → missed tail → tail recovered → plane → undo weak split → joint refinement |
 | Index 3 → 4 | 2 | Assembled dog → separated primitives |
-| 11 | 2 | Static baseline table → ResFit table |
-| 12 | 3 | Union meshes → coloured primitives → separated primitives |
-| 13 | 6 | Fixed cut → adaptive fit → degree 4 → refinement → coverage → no coverage |
-| 14 | 5 | Rod → target overlay → cube → both shapes → steady closing view |
+| 9 (`11`) | 2 | Static baseline table → ResFit table |
+| 10 (`12`) | 3 | Union meshes → coloured primitives → separated primitives |
+| 11 (`13`) | 6 | Fixed cut → adaptive fit → degree 4 → refinement → coverage → no coverage |
+| 12 (`14`) | 5 | Rod → target overlay → cube → both shapes → steady closing view |
 | B1 | 1 | Static attribution and command |
 | B2 | 1 | Static basis, tests and defaults |
 
-The four videos use the following frame numbers, starting at zero. Divide by 30 for exact cue times in seconds. The first cue skips the blank leader. The last cue precedes the fade to white. Slide 13 follows the order of the charts in the video.
+The four videos use the following frame numbers, starting at zero. Divide by 30 for exact cue times in seconds. The first cue skips the blank leader. The last cue precedes the fade to white. Slide 11 follows the order of the charts in the video.
 
 | Slide | File | Frames |
 |---|---|---|
-| 7 | `cutface_dontcare.mp4` | 75, 193, 310 |
-| 9 | `degree_schedule.mp4` | 54, 96, 147, 198, 300 |
-| 10 | `adaptive_tree_split.mp4` | 46, 87, 131, 164, 210, 263, 325 |
-| 13 | `ablation_bars.mp4` | 48, 71, 94, 160, 205, 320 |
+| 6 (`9`) | `degree_schedule.mp4` | 54, 96, 147, 198, 300 |
+| 7 (`7`) | `cutface_dontcare.mp4` | 75, 193, 310 |
+| 8 (`10`) | `adaptive_tree_split.mp4` | 46, 87, 131, 164, 210, 263, 325 |
+| 11 (`13`) | `ablation_bars.mp4` | 48, 71, 94, 160, 205, 320 |
 
 ### Verification
 
@@ -150,11 +148,12 @@ Earlier captures use the previous slide numbering.
 
 ### Live 3D views
 
+In this list, slides are named by `data-id`.
+
 - Slides 1, 5, `idx01` and `idx34` use the 17 fitted primitives of the `dog` in `assets/meshes/dog_sh_prims.json` (`--geometric_only --L 4 --refine --max_prims 20 --threshold 0.90 --cov_threshold 0.98`, full schedule, IoU 0.9701; see `slideFits` in `assets/renders/manifest.json`). This is not the `SH-L4_refine` run of `sh_fitting/RESULTS.md` (12 primitives, IoU 0.9654), which needs the PartField checkpoint. The numbers on Slide 5 (`0.9654 IoU`, `127 s`) and the tables on Slide 11 are from that `RESULTS.md` run.
-- Slide 2: the same 17 `dog` primitives, apart at first and joined after one click. Blue is the surface that stays outside. Crimson is the surface that goes inside another primitive when the parts join (the internal cut faces). The split is computed in the browser from the fitted primitives; it is not a PartField cut. The figure on the right is a schematic of the seam with a plain loss and with the don't-care mask.
-- Slide 3: drag each panel independently. The dog and sofa are original meshes. Crimson marks the short tail on the dog mesh. The rod and pot use the fitted sets of 1 and 23 primitives. The comparison illustrates two budgets across shapes, without measuring error from removing the tail.
+- Slide 3: drag each panel independently. The dog and sofa are original meshes. Crimson marks the short tail on the dog mesh. The last panel shows the pot fitted with a 12-primitive budget (`pot_max12_sh_prims.json`, one run of `--max_prims 12`, IoU 0.9106) beside the 24-primitive fit (IoU 0.9642). The tail panel does not measure the error from removing the tail.
 - Slide 4 uses the fitted `dog` primitive with the strongest degree-3 terms, with a separate click for each degree. Blue is a dent and red is a bulge against the ellipsoid.
 - Slide 5: the coloured parts of the `dog` mesh are the faces grouped by the nearest fitted primitive. They are a picture of the part idea, not PartField labels.
 - Slide 11: one table with two views, `vs. Baseline (Rand-K8)` and `vs. SOTA (ResFit)`; a click or the two buttons change the view. All numbers, and the Mean row, are from `sh_fitting/RESULTS.md`.
 - Slide 12: all five shapes in one canvas, 5 columns × 2 rows, with one camera for all 10 cells (a drag turns all of them). Row 1 is the original mesh. Row 2 is the reconstruction from the same full-schedule geometric-only fits, in three modes: `Union mesh` (`<shape>_recon`), `SH primitives` (`<shape>_sh_prims`, evaluated in the vertex shader), and `Explode 3D` (the 70 primitives of the five shapes apart). The caption under each column gives the IoU and the primitive count of that fit. From the browser console: `deck.viewports.compareAll5.setMode('union' | 'prims' | 'explode')`.
-- Slide 14: `rod` and a cube. The blue shape is the least-squares projection of the target onto degrees ≤ 4, computed in the browser; the wire lines are the sharp edges of the target. It shows the band limit; it is not a `sh_fitting` optimizer run.
+- Slide 13: `rod` and a cube. The blue shape is the least-squares projection of the target onto degrees ≤ 4, computed in the browser; the wire lines are the sharp edges of the target. It shows the band limit; it is not a `sh_fitting` optimizer run.

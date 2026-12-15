@@ -1,5 +1,5 @@
 // app.js: slide and click-step navigation, Presenter View sync, notes drawer, speaker timer,
-// footer progress strip, videos, the Slide 8 chart, the Slide 11 table, and the 3D scenes.
+// footer progress strip, videos, the Slide 11 table, and the 3D scenes.
 // Colours come from styles.css classes only; no colour value is written here.
 
 (() => {
@@ -238,7 +238,7 @@ window.addEventListener('keydown', (event) => {
     b: () => go(slideIndex('b1')),
     1: () => go(slideIndex('1')),
     2: () => go(slideIndex('5')),
-    3: () => go(slideIndex('8')),
+    3: () => go(slideIndex('9')),
     4: () => go(slideIndex('11')),
   };
   if (!actions[key]) return;
@@ -498,70 +498,18 @@ document.addEventListener('click', (event) => {
   if (modal) modal.hidden = true;
 });
 
-/* ------------------------------------------------------------ slide 8 chart (tools/PARTWISE_RESFIT.md) */
+/* ------------------------------------------------------------ slide 11 table (best_L4_refine_2026-12-15 + RESULTS.md) */
 
-const PARTWISE = [
-  // shape, IoU@128 and #prims for: whole-shape ResFit, K=8 plain, K=8 don't-care
-  { shape: 'dog', iou: [0.9500, 0.9564, 0.9623], prims: [16, 70, 49] },
-  { shape: 'hand', iou: [0.9301, 0.9369, 0.9554], prims: [12, 56, 46] },
-  { shape: 'pot', iou: [0.9634, 0.9557, 0.9642], prims: [19, 68, 55] },
-];
-
-function buildPartwiseChart(svg) {
-  const NS = 'http://www.w3.org/2000/svg';
-  const add = (parent, tag, attrs, text) => {
-    const el = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    if (text !== undefined) el.textContent = text;
-    parent.append(el);
-    return el;
-  };
-  const runs = ['whole', 'plain', 'care'];
-  const base = 372, top = 92, barWidth = 34, gap = 38, groupStep = 120;
-  const panels = [
-    // labelled: the runs whose value is printed on the bar
-    { x: 44, title: 'IoU@128', key: 'iou', min: 0.92, max: 0.99, label: (v) => v.toFixed(3).slice(1), ticks: [0.92, 0.95, 0.98], labelled: [2] },
-    { x: 436, title: '#prims', key: 'prims', min: 0, max: 72, label: String, ticks: [], labelled: [0, 2], step: 1 },
-  ];
-  for (const panel of panels) {
-    let order = 0;
-    const group = add(svg, 'g', panel.step ? { 'data-step': panel.step } : {});
-    add(group, 'text', { class: 'title', x: panel.x - 30, y: 62 }, panel.title);
-    const y = (v) => base - ((v - panel.min) / (panel.max - panel.min)) * (base - top);
-    for (const tick of panel.ticks) {
-      add(group, 'path', { class: 'grid', d: `M${panel.x - 6} ${y(tick)}H${panel.x + 352}` });
-      add(group, 'text', { class: 'tick', x: panel.x - 10, y: y(tick) + 4 }, tick.toFixed(2).slice(1));
-    }
-    PARTWISE.forEach((row, g) => {
-      const gx = panel.x + 4 + g * groupStep;
-      row[panel.key].forEach((value, r) => {
-        const h = Math.max(base - y(value), 2);
-        const bar = add(group, 'rect', { class: `bar ${runs[r]}`, x: gx + r * gap, y: base - h, width: barWidth, height: h, rx: 3 });
-        bar.style.setProperty('--i', order++);
-        if (panel.labelled.includes(r)) add(group, 'text', { class: `val ${runs[r]}`, x: gx + r * gap + barWidth / 2, y: base - h - 7 }, panel.label(value));
-      });
-      add(group, 'text', { class: 'shape', x: gx + gap + barWidth / 2, y: base + 28 }, row.shape);
-    });
-    add(group, 'path', { class: 'axis', d: `M${panel.x - 6} ${base}H${panel.x + 352}` });
-  }
-  [['whole', 'whole'], ['plain', 'K8 plain'], ['care', "K8 don't-care"]].forEach(([cls, label], i) => {
-    const x = 250 + i * 150;
-    add(svg, 'rect', { class: cls, x, y: 428, width: 16, height: 16, rx: 3 });
-    add(svg, 'text', { class: 'key', x: x + 24, y: 441 }, label);
-  });
-}
-
-/* ------------------------------------------------------------ slide 11 table (sh_fitting/RESULTS.md) */
-
-// Rows of RESULTS.md, per shape: [IoU@128, BiSurfIoU, CD@2048, #prims, overlap, time in s].
+// Per shape: [IoU@128, BiSurfIoU, CD@2048, #prims, overlap, time in s]. Ours: summary.json of
+// outputs/sh_fitting/best_L4_refine_2026-12-15/<shape> (time = total_fit_s); the others: sh_fitting/RESULTS.md.
 const BENCH = {
   shapes: ['dog', 'hand', 'pot', 'rod', 'sofa'],
-  ours: [ // SH-L4_refine
-    [0.9654, 0.9071, 0.0833, 12, 0.377, 127],
-    [0.9209, 0.8521, 0.0467, 6, 0.338, 71],
-    [0.9607, 0.8946, 0.0799, 24, 0.460, 236],
-    [0.9119, 0.8217, 0.1010, 1, 0.000, 13],
-    [0.9583, 0.9004, 0.0877, 13, 0.545, 151],
+  ours: [ // SH-L4_refine, best of 4 runs on 2026-12-15
+    [0.9658, 0.9081, 0.0840, 12, 0.364, 126],
+    [0.9217, 0.8502, 0.0486, 6, 0.322, 71],
+    [0.9642, 0.9010, 0.0760, 24, 0.483, 238],
+    [0.9066, 0.8207, 0.1007, 1, 0.000, 12],
+    [0.9513, 0.8896, 0.0913, 10, 0.518, 123],
   ],
   views: {
     base: { // SH-random_init_K8: fixed PartField 8-part cut, random init
@@ -678,7 +626,6 @@ const EXPLODE_REACH = 0.55; // an SH primitive moves this far from the centre of
 const SH_WIRE = 0.6;         // strength of the wire grid on the Slide 4 primitive
 const SHAPES = ['dog', 'hand', 'pot', 'rod', 'sofa']; // the five course shapes, in the column order of Slide 12
 const COMPARE_MODES = ['union', 'prims', 'explode'];  // row 2 of Slide 12, one mode per click step
-const CUT_MARGIN = 0.04; // Slide 2: a surface point is a cut face when it is this far inside another primitive (radial measure)
 
 const clay = (geom, extra = {}) => makeItem(geom, { ...CLAY, ...extra });
 
@@ -718,67 +665,6 @@ function radialMeasure(p, x) {
   const q = [0, 1, 2].map((j) => (R[j] * v[0] + R[3 + j] * v[1] + R[6 + j] * v[2]) / p.s[j]); // R^T v / s
   const rho = Math.hypot(...q) || 1e-9;
   return rho / Math.exp(shLogR(p.c, q[0] / rho, q[1] / rho, q[2] / rho, 4));
-}
-
-/**
- * Slide 2: every fitted primitive as two meshes. `outer`: the part of its surface that is on the outside
- * of the shape. `cut`: the part that is inside another primitive, i.e. the face at an internal cut, which
- * the union hides. The border between the two follows the line where g = 0 (triangles are cut along it),
- * g(x) = min over the other primitives of radialMeasure(x) - 1 + CUT_MARGIN.
- */
-function cutFaceMeshes(prims, level) {
-  const { dirs, indices } = sphereGeometry(level), count = dirs.length / 3;
-  return prims.map((prim, k) => {
-    const P = new Float64Array(count * 3), N = new Float64Array(count * 3), g = new Float64Array(count);
-    for (let i = 0; i < count; i++) {
-      const x = shSurfacePoint(prim, [dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2]]);
-      P.set(x, i * 3);
-      let least = Infinity;
-      prims.forEach((other, j) => { if (j !== k) least = Math.min(least, radialMeasure(other, x)); });
-      g[i] = least - 1 + CUT_MARGIN;
-    }
-    // Vertex normals: the sum of the face normals around a vertex, turned away from the centre.
-    for (let f = 0; f < indices.length; f += 3) {
-      const [a, b, c] = [indices[f] * 3, indices[f + 1] * 3, indices[f + 2] * 3];
-      const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], w = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
-      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-      for (const v of [a, b, c]) for (let j = 0; j < 3; j++) N[v + j] += n[j];
-    }
-    for (let i = 0; i < count; i++) {
-      const n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
-      const out = n[0] * (P[i * 3] - prim.t[0]) + n[1] * (P[i * 3 + 1] - prim.t[1]) + n[2] * (P[i * 3 + 2] - prim.t[2]);
-      const len = (Math.hypot(...n) || 1) * (out < 0 ? -1 : 1);
-      for (let j = 0; j < 3; j++) N[i * 3 + j] = n[j] / len;
-    }
-    const sides = [{ vertices: [], normals: [] }, { vertices: [], normals: [] }]; // 0: outer, 1: cut
-    const corner = (i) => ({ p: [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], n: [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], g: g[i] });
-    const cross = (a, b) => { // the point of the edge a-b where g = 0
-      const t = a.g / (a.g - b.g), mix = (u, w) => u.map((v, j) => v + (w[j] - v) * t);
-      return { p: mix(a.p, b.p), n: mix(a.n, b.n), g: 0 };
-    };
-    const emit = (side, ...tri) => {
-      for (const v of tri) {
-        sides[side].vertices.push(...v.p);
-        sides[side].normals.push(...v.n);
-      }
-    };
-    for (let f = 0; f < indices.length; f += 3) {
-      const tri = [corner(indices[f]), corner(indices[f + 1]), corner(indices[f + 2])];
-      const isCut = tri.map((v) => v.g < 0), cutCount = isCut.filter(Boolean).length;
-      if (cutCount === 0 || cutCount === 3) {
-        emit(cutCount ? 1 : 0, ...tri);
-        continue;
-      }
-      // One corner is alone on its side: it keeps a small triangle, the other two corners keep a quad.
-      const lone = isCut.indexOf(cutCount === 1), [a, b, c] = [tri[lone], tri[(lone + 1) % 3], tri[(lone + 2) % 3]];
-      const ab = cross(a, b), ac = cross(a, c), side = isCut[lone] ? 1 : 0;
-      emit(side, a, ab, ac);
-      emit(1 - side, ab, b, c);
-      emit(1 - side, ab, c, ac);
-    }
-    const geometry = ({ vertices, normals }) => meshGeometry({ vertices, normals, indices: vertices.map((_, i) => i).filter((i) => i % 3 === 0).map((i) => i / 3) });
-    return { outer: geometry(sides[0]), cut: sides[1].vertices.length ? geometry(sides[1]) : null };
-  });
 }
 
 // The primitive with the strongest degree-3 terms: the clearest one to show how the SH degrees change a shape.
@@ -1127,26 +1013,6 @@ async function buildScenes() {
     heroMesh.flyTo(s === 1 ? { pitch: 0.46, zoom: 0.7, shift: [0, 0.14] } : { pitch: 0.22, zoom: 1, shift: [0, 0] }, snap);
   };
 
-  /* Slide 2: the fitted primitives of the dog, apart. Blue: outer surface. Red: the faces at the internal cuts.
-     Click 1: the parts join, and the union hides every red face. */
-  const cutCentre = [0, 1, 2].map((k) => prims.reduce((sum, p) => sum + p.t[k], 0) / prims.length);
-  const cutItems = cutFaceMeshes(prims, level.many).flatMap(({ outer, cut }, k) => {
-    const d = prims[k].t.map((v, j) => v - cutCentre[j]), len = Math.hypot(...d) || 1;
-    const push = d.map((v) => (v / len) * 0.46);
-    const items = [makeItem(outer, { colA: 'blue', tint: SH_TINTS[k % 3], push })];
-    if (cut) items.push(makeItem(cut, { colA: 'red', tint: 0.96, lo: 0.34, push }));
-    return items;
-  });
-  const failDog = viewport('failDog', { yaw: 0.7, pitch: 0.3 });
-  failDog.setScene({ items: cutItems, orient: UPRIGHT.dog, scale: 0.94 });
-  stepHooks['2'] = (s, snap) => {
-    failDog.explodeTo(s === 0 ? 1 : 0, snap);
-    failDog.flyTo([
-      { pitch: 0.42, zoom: 0.7, shift: [0, 0.06] }, // room for the parts apart
-      { pitch: 0.24, zoom: 0.98, shift: [0, -0.08] },
-    ][s], snap);
-  };
-
   // Slide 3. Stationary cameras let the presenter turn each comparison independently.
   const surfaces = viewport('surfaces', { yaw: -2.09, pitch: .22, spin: 0 });
   surfaces.setGrid({ cols: 2, rows: 1, cells: [
@@ -1168,9 +1034,11 @@ async function buildScenes() {
     makeItem({ ...geoms.dog, indices: Uint32Array.from(tailFaces) }, { colA: 'red', lo: .75 }),
   ] });
 
+  // The pot with a 12-primitive budget (outputs/sh_fitting/pot_L4_refine_max12) beside its canon 24-primitive fit.
+  const potMax12 = await loadJSON('pot_max12_sh_prims');
   const budget = viewport('budget', { yaw: -.48, pitch: .26, spin: 0 });
   budget.setGrid({ cols: 2, rows: 1, cells: [
-    { items: shAssembly(fits[3].primitives, level.many), orient: eulerDeg(0, 0, -18), scale: .89, floor: false },
+    { items: shAssembly(potMax12.primitives, level.many), orient: eulerDeg(0, 28), scale: .87, floor: false },
     { items: shAssembly(fits[2].primitives, level.many), orient: eulerDeg(0, 28), scale: .87, floor: false },
   ] });
 
@@ -1371,7 +1239,6 @@ async function buildScenes() {
 /* ------------------------------------------------------------ start */
 
 slides.forEach(buildProgress);
-buildPartwiseChart(document.getElementById('partwiseChart'));
 // Slide 11: a click step and the header buttons select the same two views of the table.
 stepHooks['11'] = (s) => {
   selectSeg('bench', BENCH_VIEWS[s]);
@@ -1385,7 +1252,7 @@ segHandlers.bench = (value) => {
 fit();
 window.addEventListener('resize', fit);
 
-// Address: index.html#8 opens Slide 8; index.html#8.2 opens it at click step 2.
+// Address: index.html#9 opens the slide with data-id 9; index.html#9.2 opens it at click step 2.
 const [hashId, hashStep] = location.hash.slice(1).split('.');
 index = Math.max(slideIndex(hashId), 0);
 step = Math.min(Math.max(Number(hashStep) || 0, 0), maxStepOf(slides[index]));

@@ -187,7 +187,7 @@ main { display: grid; grid-template-columns: 42% 58%; min-height: 0; }
 
 const NOTES = window.SLIDE_NOTES, ORDER = window.SLIDE_ORDER, SPLITS = window.SPEAKER_SPLITS;
 const TOTAL = SPLITS.reduce((sum, split) => sum + split.seconds, 0); // 600 s
-const MAIN = ORDER.filter((id) => /^\d+$/.test(id)).length;            // 14 numbered slides
+const NUMBERED = ORDER.filter((id) => /^\d+$/.test(id)), MAIN = NUMBERED.length; // 13 numbered slides; ids are not renumbered
 const $ = (id) => document.getElementById(id);
 
 const state = { slideId: ORDER[0], step: 0, nextCue: '' };
@@ -334,7 +334,7 @@ function renderNotes() {
 
 function render(moved) {
   const note = NOTES[state.slideId], beats = note.beats;
-  const number = /^\d+$/.test(state.slideId) ? `Slide ${state.slideId} / ${MAIN}` : note.label;
+  const number = /^\d+$/.test(state.slideId) ? `Slide ${NUMBERED.indexOf(state.slideId) + 1} / ${MAIN}` : note.label;
 
   $('counter').innerHTML = '';
   const strong = document.createElement('b');
