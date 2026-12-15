@@ -1,0 +1,480 @@
+{
+ "generated": "2026-12-14",
+ "placeholders": {
+  "<REPO>": "/home/aeonli/hive/workspaces/CMPT764_Primitive_Fitting_Temp (commands run from here)",
+  "<REF>": "/home/aeonli/hive/workspaces/cmpt764-project/data/reference_models",
+  "<TMP>": "/tmp/cmpt764_vis_tmp (scratch, deleted after the run)",
+  "<TMP5>": "/tmp/cmpt764_fit5 (scratch of the full-budget fits behind meshes/*_sh_prims.json and meshes/*_recon.json, deleted after the run)",
+  "<TMP6>": "/tmp/cmpt764_dog_hi (scratch of the 17-primitive dog fit behind meshes/dog_sh_prims.json and meshes/dog_recon.json, deleted after the run)"
+ },
+ "path": "PartField checkpoint model_objaverse.ckpt not found on this machine -> fallback path: sh_fitting --geometric_only (plane splits, no PartField part tree)",
+ "environment": "Scratch Python 3.12 venv in <TMP>: torch 2.9.0+cu130 and kaolin 0.18.0 reused read-only from the assignment 1 venv; geolipi, sysl3d, moderngl, distinctipy, trimesh and others installed into the scratch venv; cubvh de1badf built in scratch. The conda env realmdreamer (Python 3.9) lacks geolipi, cubvh, moderngl and distinctipy; it was used only for the mesh export (pymeshlab, trimesh).",
+ "repoDefects": [
+  "sh_fitting/sh_prim/segment_adapter.py geometric_split uses an undefined name `x` (NameError at the first split; introduced by commit d738127). Unmodified `run.py --geometric_only` stops there. The fits here ran through <TMP>/run_geo.py, which replaces that one method in memory (x = interior points) and then runs the unmodified run.py.",
+  "sh_fitting/sh_prim/split.py adaptive_fit reuses `i` for the round counter and for two inner loops, so the round numbers in the log are wrong and a frontier of 12 or more nodes can end the loop early. Not hit by the short fits (max_prims <= 10). The full-budget pot fit has a 16-node frontier in round 5 and would stop there with an AssertionError; <TMP5>/run_geo.py gives the round counter its own name in memory (no repo file changed)."
+ ],
+ "fits": {
+  "dog": {
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/run_geo.py <TMP>/repo/sh_fitting/run.py --obj <REF>/dog/dog.obj --geometric_only --L 4 --iters 60 --max_prims 10 --refine --refine_iters 80 --tag geo_L4_refine --out_root <TMP>/outputs/sh_fitting",
+   "nPrims": 10,
+   "nFloats": 300,
+   "iou128": 0.9389,
+   "biSurfaceIou": 0.8513,
+   "chamfer2048": 0.0948,
+   "overlap": 0.5217,
+   "fitSeconds": 141.3,
+   "evalSeconds": 9.6
+  },
+  "hand": {
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/run_geo.py <TMP>/repo/sh_fitting/run.py --obj <REF>/hand/hand.obj --geometric_only --L 4 --iters 40 --max_prims 6 --tag geo_L4 --out_root <TMP>/outputs/sh_fitting",
+   "nPrims": 6,
+   "nFloats": 180,
+   "iou128": 0.8209,
+   "biSurfaceIou": 0.6936,
+   "chamfer2048": 0.088,
+   "overlap": 0.343,
+   "fitSeconds": 80.5,
+   "evalSeconds": 10.3
+  },
+  "pot": {
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/run_geo.py <TMP>/repo/sh_fitting/run.py --obj <REF>/pot/pot.obj --geometric_only --L 4 --iters 40 --max_prims 6 --tag geo_L4 --out_root <TMP>/outputs/sh_fitting",
+   "nPrims": 6,
+   "nFloats": 180,
+   "iou128": 0.8561,
+   "biSurfaceIou": 0.6718,
+   "chamfer2048": 0.4326,
+   "overlap": 0.2055,
+   "fitSeconds": 82.9,
+   "evalSeconds": 11.8
+  },
+  "rod": {
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/run_geo.py <TMP>/repo/sh_fitting/run.py --obj <REF>/rod/rod.obj --geometric_only --L 4 --iters 40 --max_prims 6 --tag geo_L4 --out_root <TMP>/outputs/sh_fitting",
+   "nPrims": 1,
+   "nFloats": 30,
+   "iou128": 0.9079,
+   "biSurfaceIou": 0.8683,
+   "chamfer2048": 0.0595,
+   "overlap": 0.0,
+   "fitSeconds": 25.9,
+   "evalSeconds": 6.4
+  },
+  "sofa": {
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/run_geo.py <TMP>/repo/sh_fitting/run.py --obj <REF>/sofa/sofa.obj --geometric_only --L 4 --iters 40 --max_prims 6 --tag geo_L4 --out_root <TMP>/outputs/sh_fitting",
+   "nPrims": 6,
+   "nFloats": 180,
+   "iou128": 0.8258,
+   "biSurfaceIou": 0.7045,
+   "chamfer2048": 0.2452,
+   "overlap": 0.5678,
+   "fitSeconds": 125.7,
+   "evalSeconds": 14.7
+  }
+ },
+ "renders": [
+  {
+   "file": "renders/dog-multiview.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 719707,
+   "script": "tools/render_compare.py (unmodified, default camera)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python tools/render_compare.py <REF>/dog/dog.obj <TMP>/outputs/sh_fitting/dog_geo_L4_refine deliverables/slides/assets/renders/dog-multiview.png",
+   "rows": [
+    "reference mesh",
+    "fitted SH primitives",
+    "union mesh (full_mesh.obj)"
+   ],
+   "views": "azimuth/elevation (30,20) (120,20) (210,20) (0,75)",
+   "fit": "dog",
+   "note": "Default camera of the script cuts the shape at tile borders in 6 of 12 tiles; see dog-multiview-wide.png."
+  },
+  {
+   "file": "renders/dog-multiview-wide.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 559146,
+   "script": "tools/render_compare.py main(), camera distance override from a scratch wrapper (same one-line override as tools/render_partfield.py)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/render_compare_wide.py <REPO>/tools <REF>/dog/dog.obj <TMP>/outputs/sh_fitting/dog_geo_L4_refine deliverables/slides/assets/renders/dog-multiview-wide.png 4.0",
+   "fit": "dog",
+   "note": "Same inputs as dog-multiview.png; camera distance 4.0 instead of 3.2 so no tile is cut."
+  },
+  {
+   "file": "renders/hand-multiview.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 498517,
+   "script": "tools/render_compare.py (unmodified, default camera)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python tools/render_compare.py <REF>/hand/hand.obj <TMP>/outputs/sh_fitting/hand_geo_L4 deliverables/slides/assets/renders/hand-multiview.png",
+   "rows": [
+    "reference mesh",
+    "fitted SH primitives",
+    "union mesh (full_mesh.obj)"
+   ],
+   "views": "azimuth/elevation (30,20) (120,20) (210,20) (0,75)",
+   "fit": "hand",
+   "note": "Short-schedule fit with 6 primitives: fingers are only partly covered. Not the RESULTS.md quality."
+  },
+  {
+   "file": "renders/pot-multiview.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 656294,
+   "script": "tools/render_compare.py (unmodified, default camera)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python tools/render_compare.py <REF>/pot/pot.obj <TMP>/outputs/sh_fitting/pot_geo_L4 deliverables/slides/assets/renders/pot-multiview.png",
+   "rows": [
+    "reference mesh",
+    "fitted SH primitives",
+    "union mesh (full_mesh.obj)"
+   ],
+   "views": "azimuth/elevation (30,20) (120,20) (210,20) (0,75)",
+   "fit": "pot",
+   "note": "Short-schedule fit with 6 primitives: handles are not reproduced. Not the RESULTS.md quality."
+  },
+  {
+   "file": "renders/rod-multiview.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 82465,
+   "script": "tools/render_compare.py (unmodified, default camera)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python tools/render_compare.py <REF>/rod/rod.obj <TMP>/outputs/sh_fitting/rod_geo_L4 deliverables/slides/assets/renders/rod-multiview.png",
+   "rows": [
+    "reference mesh",
+    "fitted SH primitives",
+    "union mesh (full_mesh.obj)"
+   ],
+   "views": "azimuth/elevation (30,20) (120,20) (210,20) (0,75)",
+   "fit": "rod",
+   "note": "Default camera cuts the shape in 6 of 12 tiles; see rod-multiview-wide.png. The single primitive is a spindle that reaches y = +-1.67, beyond the rod (+-0.9); the union mesh is clipped at the +-1 evaluation box."
+  },
+  {
+   "file": "renders/rod-multiview-wide.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 49911,
+   "script": "tools/render_compare.py main(), camera distance override from a scratch wrapper (same one-line override as tools/render_partfield.py)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/render_compare_wide.py <REPO>/tools <REF>/rod/rod.obj <TMP>/outputs/sh_fitting/rod_geo_L4 deliverables/slides/assets/renders/rod-multiview-wide.png 7.0",
+   "fit": "rod",
+   "note": "Same inputs as rod-multiview.png; camera distance 7.0 instead of 3.2 so no tile is cut."
+  },
+  {
+   "file": "renders/sofa-multiview.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 483183,
+   "script": "tools/render_compare.py (unmodified, default camera)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python tools/render_compare.py <REF>/sofa/sofa.obj <TMP>/outputs/sh_fitting/sofa_geo_L4 deliverables/slides/assets/renders/sofa-multiview.png",
+   "rows": [
+    "reference mesh",
+    "fitted SH primitives",
+    "union mesh (full_mesh.obj)"
+   ],
+   "views": "azimuth/elevation (30,20) (120,20) (210,20) (0,75)",
+   "fit": "sofa",
+   "note": "Default camera cuts the shape in 7 of 12 tiles; see sofa-multiview-wide.png. Short-schedule fit with 6 primitives: the backrest is missing. Not the RESULTS.md quality."
+  },
+  {
+   "file": "renders/sofa-multiview-wide.png",
+   "width": 2048,
+   "height": 1536,
+   "bytes": 369138,
+   "script": "tools/render_compare.py main(), camera distance override from a scratch wrapper (same one-line override as tools/render_partfield.py)",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/render_compare_wide.py <REPO>/tools <REF>/sofa/sofa.obj <TMP>/outputs/sh_fitting/sofa_geo_L4 deliverables/slides/assets/renders/sofa-multiview-wide.png 4.0",
+   "fit": "sofa",
+   "note": "Same inputs as sofa-multiview.png; camera distance 4.0 instead of 3.2 so no tile is cut."
+  },
+  {
+   "file": "renders/sanity-peanut-cube.png",
+   "width": 2400,
+   "height": 1160,
+   "bytes": 165186,
+   "script": "sh_fitting/tests/sanity_fits.py functions (shapes, mesh_from_sdf, ShapeTarget, init_from_parts, fixed_degree_config, fit_parts) called by a scratch driver that keeps the best iterate of each degree stage; drawn with matplotlib",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/sanity_stages.py <TMP>/repo/sh_fitting/tests/sanity_fits.py <TMP>/outputs/sanity && PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP>/venv/bin/python <TMP>/sanity_strip.py <TMP>/outputs/sanity deliverables/slides/assets/renders/sanity-peanut-cube.png",
+   "settings": "L = 4, 100 iterations per stage (the script's --quick value), seed 0",
+   "palette": [
+    "#FFFFFF",
+    "#181C24",
+    "#2166AC",
+    "#B2182B"
+   ],
+   "content": "z = 0 cross-sections, target outline vs SH fit",
+   "stageTrainIou": {
+    "peanut": {
+     "l<=1": 0.6996,
+     "l<=2": 0.813,
+     "l<=3": 0.9778,
+     "l<=4": 0.9771
+    },
+    "cube": {
+     "l<=1": 0.728,
+     "l<=2": 0.768,
+     "l<=3": 0.7706,
+     "l<=4": 0.8994
+    }
+   }
+  }
+ ],
+ "meshes": {
+  "frame": "bounding box centred, longest side scaled to [-0.9, 0.9] (SuperFit frame, same as render_compare.py)",
+  "method": "pymeshlab quadric edge collapse to 3500 faces; crease-aware vertex normals (smooth below the crease angle, split above: dog/hand 50 deg, pot/sofa 40 deg, rod 30 deg); values rounded to 4 decimals",
+  "command": "PYTHONDONTWRITEBYTECODE=1 /home/aeonli/dev/anaconda3/envs/realmdreamer/bin/python <TMP>/export_meshes.py <REF> deliverables/slides/assets/meshes",
+  "files": [
+   {
+    "file": "meshes/dog.json",
+    "triangles": 3500,
+    "vertices": 1878,
+    "faceCountRaw": 4000,
+    "bytes": 129573
+   },
+   {
+    "file": "meshes/hand.json",
+    "triangles": 3500,
+    "vertices": 2131,
+    "faceCountRaw": 5024,
+    "bytes": 141219
+   },
+   {
+    "file": "meshes/pot.json",
+    "triangles": 3500,
+    "vertices": 3585,
+    "faceCountRaw": 29734,
+    "bytes": 208083
+   },
+   {
+    "file": "meshes/rod.json",
+    "triangles": 48,
+    "vertices": 65,
+    "faceCountRaw": 48,
+    "bytes": 2599,
+    "note": "The course rod has only 48 faces, so it is exported without decimation."
+   },
+   {
+    "file": "meshes/sofa.json",
+    "triangles": 3500,
+    "vertices": 5560,
+    "faceCountRaw": 267364,
+    "bytes": 284503
+   }
+  ],
+  "shPrimitives": {
+   "L": 4,
+   "coeffsPerPrimitive": 21,
+   "schema": "as the earlier dog_sh_prims.json: name, frame, L, coeffDegrees, model, basis, primitives[{t, R, rot6d, s, c}], check{note, dirs, surfacePoints}, fit{...}; added top-level iou, n_prims, method",
+   "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP5>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP5>/venv/bin/python <TMP5>/export.py <stage dir> <shape>=<TMP5>/outputs/<shape>_<tag> ...",
+   "check": "node: the deck's own shLogR (webgpu_engine.js) on the exported t, R, s, c gives the stored check.surfacePoints of every primitive to 6e-6",
+   "files": [
+    {
+     "file": "meshes/dog_sh_prims.json",
+     "primitives": 17,
+     "iou128": 0.9701,
+     "bytes": 11492,
+     "source": "<TMP6>/outputs/dog_hi20/primitives.npz"
+    },
+    {
+     "file": "meshes/hand_sh_prims.json",
+     "primitives": 12,
+     "iou128": 0.9239,
+     "bytes": 8511,
+     "source": "<TMP5>/outputs/hand_full/primitives.npz"
+    },
+    {
+     "file": "meshes/pot_sh_prims.json",
+     "primitives": 23,
+     "iou128": 0.9513,
+     "bytes": 15098,
+     "source": "<TMP5>/outputs/pot_full/primitives.npz"
+    },
+    {
+     "file": "meshes/rod_sh_prims.json",
+     "primitives": 1,
+     "iou128": 0.9257,
+     "bytes": 1992,
+     "source": "<TMP5>/outputs/rod_s1e3/primitives.npz"
+    },
+    {
+     "file": "meshes/sofa_sh_prims.json",
+     "primitives": 17,
+     "iou128": 0.9569,
+     "bytes": 11533,
+     "source": "<TMP5>/outputs/sofa_s1e3/primitives.npz"
+    }
+   ]
+  },
+  "totalBytes": 773126,
+  "recon": {
+   "method": "full_mesh.obj of the fit (FlexiCubes mesh of the hard-min union at 128^3, the mesh that is evaluated) -> fast-simplification quadric decimation to 2200 triangles; smooth angle-weighted vertex normals; values rounded to 4 decimals; same frame as meshes/<shape>.json",
+   "frameCheck": "mean distance from the vertices of <shape>_recon to the surface of <shape>.json: dog 0.007, hand 0.006, pot 0.007, sofa 0.007, rod 0.028 (the rod primitive is 0.08 longer at each end)",
+   "files": [
+    {
+     "file": "meshes/dog_recon.json",
+     "triangles": 2200,
+     "vertices": 1102,
+     "bytes": 75430,
+     "iou128": 0.9701,
+     "primitives": 17,
+     "source": "<TMP6>/outputs/dog_hi20/full_mesh.obj",
+     "note": "fast-simplification with agg=5 (the default agg=7 gave faceted patches on this mesh)"
+    },
+    {
+     "file": "meshes/hand_recon.json",
+     "triangles": 2200,
+     "vertices": 1102,
+     "bytes": 75195,
+     "iou128": 0.9239,
+     "primitives": 12,
+     "source": "<TMP5>/outputs/hand_full/full_mesh.obj"
+    },
+    {
+     "file": "meshes/pot_recon.json",
+     "triangles": 2200,
+     "vertices": 1092,
+     "bytes": 74766,
+     "iou128": 0.9513,
+     "primitives": 23,
+     "source": "<TMP5>/outputs/pot_full/full_mesh.obj"
+    },
+    {
+     "file": "meshes/rod_recon.json",
+     "triangles": 2200,
+     "vertices": 1102,
+     "bytes": 75255,
+     "iou128": 0.9257,
+     "primitives": 1,
+     "source": "<TMP5>/outputs/rod_s1e3/full_mesh.obj"
+    },
+    {
+     "file": "meshes/sofa_recon.json",
+     "triangles": 2200,
+     "vertices": 1102,
+     "bytes": 75239,
+     "iou128": 0.9569,
+     "primitives": 17,
+     "source": "<TMP5>/outputs/sofa_s1e3/full_mesh.obj"
+    }
+   ]
+  },
+  "meshData": {
+   "file": "meshes/mesh_data.js",
+   "bytes": 1191033,
+   "datasets": 15,
+   "content": "window.SLIDE_MESHES = { <shape>, <shape>_sh_prims, <shape>_recon } for dog, hand, pot, rod, sofa",
+   "command": "python3 <TMP5>/build_mesh_data.py deliverables/slides/assets/meshes",
+   "check": "node -e \"global.window={}; require('./deliverables/slides/assets/meshes/mesh_data.js'); console.log(Object.keys(window.SLIDE_MESHES))\" lists the 15 names"
+  }
+ },
+ "skipped": [
+  {
+   "file": "rod-partfield-strips.png",
+   "reason": "needs the PartField checkpoint (part tree / part SDFs), which is not on this machine"
+  },
+  {
+   "file": "dog-part-tree.png",
+   "reason": "needs the PartField checkpoint (part tree / part SDFs), which is not on this machine"
+  },
+  {
+   "file": "dog-sh-multiview.png",
+   "reason": "needs the PartField checkpoint (part tree / part SDFs), which is not on this machine"
+  }
+ ],
+ "gpuTime": {
+  "limitSeconds": 300,
+  "processWallSeconds": {
+   "dog (unmodified run.py, stopped by the NameError)": 70,
+   "dog": 158,
+   "sanity peanut+cube": 57,
+   "rod": 41,
+   "hand": 100,
+   "pot": 105,
+   "sofa": 153
+  },
+  "totalProcessWallSeconds": 684,
+  "note": "Over the 5 minute limit. The graphics card was shared with another job (about 78% busy before these runs), so each fit iteration took about 5 times longer than the times in sh_fitting/RESULTS.md. Per-process GPU use cannot be read under WSL, so wall time of the GPU processes is reported. Rendering used the software rasterizer (llvmpipe) and no GPU time.",
+  "slideFitsProcessWallSeconds": {
+   "dog": 341,
+   "hand": 535,
+   "pot": 843,
+   "rod": 78,
+   "sofa": 911
+  },
+  "slideFitsNote": "Fit plus evaluation seconds of the chosen full-budget fits, run one at a time. A first try with four fits at once filled the 24 GB of the card (about 10 GB per fit) and was about 6 times slower per round; it was stopped and is not counted."
+ },
+ "slideFits": {
+  "note": "Full-budget fits behind meshes/<shape>_sh_prims.json and meshes/<shape>_recon.json (Slide 11 comparison of all five shapes). Stage schedule 4 x 250 iterations per split round, 200 joint refinement iterations, L = 4, one fit at a time on the RTX 4090. The `fits` block above is the earlier short-schedule set; the PNG sheets in renders/ still show those short fits.",
+  "path": "PartField checkpoint model_objaverse.ckpt not found on this machine -> fallback path: sh_fitting --geometric_only (plane splits, no PartField part tree)",
+  "environment": "Scratch Python 3.12 venv in <TMP5>: torch 2.9.0+cu130 and kaolin 0.18.0 reused read-only from the assignment 1 venv; geolipi, sysl3d, trimesh, fast-simplification, drjit 1.0.1 and others installed into the scratch venv; cubvh de1badf built in scratch.",
+  "wrapper": "<TMP5>/run_geo.py runs the unmodified run.py with two in-memory fixes: geometric_split (x = interior points) and the adaptive_fit round counter; see repoDefects.",
+  "smoothNote": "rod and sofa use --lambda_smooth 1e-3 (default 1e-4), chosen after a run with the default. rod: IoU@128 0.9257 against 0.9129, smaller dimples at the two ends; the single primitive ends at y = +-0.98, the rod at +-0.9. sofa: IoU@128 0.9569 against 0.9561, more even armrests and no stray spike below the seat. dog, hand and pot use the default.",
+  "visualCheck": "Contact sheet of input mesh, SH primitives and exported union mesh, two views per shape: no broken, exploded or missing main part. dog (17-primitive fit): body, head, 2 ears, 4 legs, and a tail that the earlier 12-primitive fit did not have. hand: palm, wrist, 5 fingers. pot: body, neck, top ring, 4 handles, side knobs; the foot is rounded. rod: one capsule-like body with a small dimple at each end. sofa: seat, backrest, 2 armrests; flat faces are rounded and the four short legs are absent.",
+  "fits": {
+   "dog": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP6>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP6>/venv/bin/python <TMP6>/run_geo.py <REPO>/sh_fitting/run.py --obj <REF>/dog/dog.obj --geometric_only --L 4 --refine --iters 250 --max_prims 20 --threshold 0.90 --cov_threshold 0.98 --tag hi20 --out_root <TMP6>/outputs",
+    "nPrims": 17,
+    "nFloats": 510,
+    "iou128": 0.9701,
+    "iou128BeforeRefine": 0.9637,
+    "biSurfaceIou": 0.9211,
+    "chamfer2048": 0.0803,
+    "overlap": 0.6391,
+    "fitSeconds": 487.4,
+    "evalSeconds": 5.4,
+    "splitRounds": 7,
+    "collapsed": 0
+   },
+   "hand": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP5>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP5>/venv/bin/python <TMP5>/run_geo.py <REPO>/sh_fitting/run.py --obj <REF>/hand/hand.obj --geometric_only --L 4 --refine --iters 250 --max_prims 20 --tag full --out_root <TMP5>/outputs",
+    "nPrims": 12,
+    "nFloats": 360,
+    "iou128": 0.9239,
+    "iou128BeforeRefine": 0.9089,
+    "biSurfaceIou": 0.8682,
+    "chamfer2048": 0.0517,
+    "overlap": 0.384,
+    "fitSeconds": 527.8,
+    "evalSeconds": 7.7,
+    "splitRounds": 6,
+    "collapsed": 0
+   },
+   "pot": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP5>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP5>/venv/bin/python <TMP5>/run_geo.py <REPO>/sh_fitting/run.py --obj <REF>/pot/pot.obj --geometric_only --L 4 --refine --iters 250 --max_prims 24 --tag full --out_root <TMP5>/outputs",
+    "nPrims": 23,
+    "nFloats": 690,
+    "iou128": 0.9513,
+    "iou128BeforeRefine": 0.9435,
+    "biSurfaceIou": 0.873,
+    "chamfer2048": 0.0793,
+    "overlap": 0.3334,
+    "fitSeconds": 834.2,
+    "evalSeconds": 8.7,
+    "splitRounds": 7,
+    "collapsed": 1
+   },
+   "rod": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP5>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP5>/venv/bin/python <TMP5>/run_geo.py <REPO>/sh_fitting/run.py --obj <REF>/rod/rod.obj --geometric_only --L 4 --refine --iters 250 --max_prims 24 --lambda_smooth 0.001 --tag s1e3 --out_root <TMP5>/outputs",
+    "nPrims": 1,
+    "nFloats": 30,
+    "iou128": 0.9257,
+    "iou128BeforeRefine": 0.9257,
+    "biSurfaceIou": 0.8239,
+    "chamfer2048": 0.0551,
+    "overlap": 0.0,
+    "fitSeconds": 72.6,
+    "evalSeconds": 5.7,
+    "splitRounds": 1,
+    "collapsed": 0
+   },
+   "sofa": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 SUPERFIT_CONFIG=<TMP5>/superfit_config.json PYTHONPATH=<REPO>/superfit <TMP5>/venv/bin/python <TMP5>/run_geo.py <REPO>/sh_fitting/run.py --obj <REF>/sofa/sofa.obj --geometric_only --L 4 --refine --iters 250 --max_prims 18 --lambda_smooth 0.001 --tag s1e3 --out_root <TMP5>/outputs",
+    "nPrims": 17,
+    "nFloats": 510,
+    "iou128": 0.9569,
+    "iou128BeforeRefine": 0.9436,
+    "biSurfaceIou": 0.8946,
+    "chamfer2048": 0.0816,
+    "overlap": 0.8168,
+    "fitSeconds": 903.1,
+    "evalSeconds": 8.4,
+    "splitRounds": 9,
+    "collapsed": 1
+   }
+  },
+  "dogNote": "The dog fit was run again with a larger primitive budget and tighter split thresholds (--max_prims 20 --threshold 0.90 --cov_threshold 0.98; before: --max_prims 16 with the default thresholds). Before: 12 primitives, IoU@128 0.9671, BiSurfIoU 0.9093, CD 0.0782, overlap 0.5804, 333.8 s. Now: 17 primitives, IoU@128 0.9701, BiSurfIoU 0.9211, CD 0.0803, overlap 0.6391, 487.4 s. The new fit was adopted: IoU and BiSurfIoU are higher, the tail is now a separate primitive (the 12-primitive union had no tail) and the paws are fuller; CD and overlap are slightly worse. hand, pot, rod and sofa are unchanged."
+ }
+}

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmentation-Guided Spherical-Harmonic Primitives for 3D Shape Abstraction</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  CMPT 464/764 final presentation. 21 slides, including two untimed opening slides:
+  orbit title | 1 2 3 4 | idx12 | 5 6 7 | idx23 | 8 9 10 | idx34 | 11 12 13 14 | b1 b2
+  Part 1 (1-4): problem, failure of global and fixed-partition fitting, our SH primitive.
+  Part 2 (5-7): pipeline, part SDFs, cut-face masks. Part 3 (8-10): part-wise ResFit, fitting, split.
+  Part 4 (11-14): benchmark, all 5 shapes, ablations, limits.
+  Rules: four colours only (see styles.css), one font, fewer than 100 visible words per slide.
+  Click steps: data-steps on a slide = its last step. data-step="k" shows an element from step k on;
+  data-at="a b" shows it only at those steps. The speaker notes are in notes_data.js, not on the slides.
+  The footer progress strip of each slide is added by app.js.
+-->
+<main id="stage">
+
+<section class="slide opening" data-id="orbit" data-kind="opening" data-time="0">
+  <div class="vp" data-vp="orbit"><canvas aria-label="Five fitted SH models in orbit: dog, hand, pot, rod and sofa. Drag to rotate."></canvas></div>
+  <p class="orbit-caption">Spherical harmonic primitives <span aria-hidden="true">→</span></p>
+</section>
+
+<section class="slide opening" data-id="title" data-kind="opening" data-time="0">
+  <div class="lockup">
+    <h1>CMPT764-SH-Primitive-Fitting</h1>
+    <div class="hairline"></div>
+    <ol>
+      <li><span>1.</span> Hebin Yao</li>
+      <li><span>2.</span> Yueyang Li</li>
+      <li><span>3.</span> Eric Liu</li>
+      <li><span>4.</span> Yuehai Zhou</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 1 · Speaker 1 · 2:15 ============================== -->
+
+<section class="slide" data-id="1" data-part="1" data-time="45" data-steps="2">
+  <header><h1>Dense mesh in, compact primitives out</h1><span class="tag">zero training</span></header>
+  <div class="body s1">
+    <figure class="io">
+      <div class="vp" data-vp="heroMesh"><canvas aria-label="Turning input mesh of the dog on a studio floor"></canvas></div>
+      <figcaption><b>Input</b> any .obj mesh</figcaption>
+    </figure>
+    <svg class="io-arrow" viewBox="0 0 96 36" aria-hidden="true"><path class="flow" d="M4 18H80"/><path class="head" d="M74 8l14 10-14 10z"/></svg>
+    <figure class="io">
+      <div class="vp" data-vp="heroSH"><canvas aria-label="The fitted SH primitives of the dog; they move apart on the first click"></canvas></div>
+      <figcaption><b>Output</b> 17 SH primitives</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide" data-id="2" data-part="1" data-time="25" data-steps="1">
+  <header><h1>Global and fixed-partition fitting fail</h1></header>
+  <div class="body s2">
+    <div class="col">
+      <p class="legend"><span class="ext">exterior</span><span class="cutface">internal cut face</span></p>
+      <div class="vp" data-vp="failDog"><canvas aria-label="The fitted parts of the dog, apart. Blue: outer surface. Red: the faces at the cuts inside the shape. On the click the parts join and the red faces go out of sight."></canvas></div>
+      <ul class="fails" data-step="1">
+        <li><b>265–332 s</b><span>global ResFit: dog, hand, pot</span></li>
+        <li class="red"><b>16→49, 12→46</b><span>prims at fixed K=8: dog, hand</span></li>
+      </ul>
+    </div>
+    <div class="seam-box">
+      <svg class="seam" viewBox="0 0 560 372" role="img" aria-label="Plain part-wise fitting leaves a gap at the cut face; don't-care fitting lets the parts overhang and closes it">
+        <defs>
+          <clipPath id="capA"><rect x="30" y="20" width="360" height="130" rx="65"/></clipPath>
+          <clipPath id="capB"><rect x="30" y="212" width="360" height="130" rx="65"/></clipPath>
+        </defs>
+        <g clip-path="url(#capA)">
+          <rect class="gap" x="30" y="20" width="360" height="130"/>
+          <rect class="wh" x="-60" y="20" width="266" height="130" rx="65"/>
+          <rect class="wh" x="214" y="20" width="266" height="130" rx="65"/>
+          <rect class="pa" x="-60" y="20" width="266" height="130" rx="65"/>
+          <rect class="pb" x="214" y="20" width="266" height="130" rx="65"/>
+        </g>
+        <rect class="outline" x="30" y="20" width="360" height="130" rx="65"/>
+        <path class="cut" d="M210 8V162"/>
+        <text class="tb" x="412" y="62">plain</text>
+        <text class="num tred" x="412" y="104">3–15%</text>
+        <text class="ts" x="412" y="128">seam gap</text>
+
+        <g clip-path="url(#capB)">
+          <rect class="gap still" x="30" y="212" width="360" height="130"/>
+          <rect class="wh grow-a" x="-60" y="212" width="266" height="130" rx="65"/>
+          <rect class="wh grow-b" x="214" y="212" width="266" height="130" rx="65"/>
+          <rect class="pa grow-a" x="-60" y="212" width="266" height="130" rx="65"/>
+          <rect class="pb grow-b" x="214" y="212" width="266" height="130" rx="65"/>
+        </g>
+        <rect class="outline" x="30" y="212" width="360" height="130" rx="65"/>
+        <path class="cut" d="M210 200V354"/>
+        <text class="tb" x="412" y="254">don't-care</text>
+        <text class="num tblue" x="412" y="296">≤1.6%</text>
+        <text class="ts" x="412" y="320">overhang</text>
+      </svg>
+      <p class="need" data-step="1"><b>Need</b><span>tree proposal</span><span>masked cuts</span><span>error-driven split</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="3" data-part="1" data-time="20" data-steps="3">
+  <header><h1>Three tensions make fitting hard</h1></header>
+  <div class="body tensions">
+    <figure>
+      <h2>Curved vs. sharp</h2>
+      <div class="vp" data-vp="surfaces">
+        <canvas aria-label="Curved dog and flat sofa faces. Drag to rotate both models."></canvas>
+        <svg viewBox="0 0 180 158" aria-hidden="true"><path d="M1 19V1H19 M161 1H179V19 M1 139V157H19 M161 157H179V139"/></svg>
+      </div>
+      <figcaption data-step="1"><span>Curved dog body</span><span>Flat sofa faces</span></figcaption>
+    </figure>
+    <figure>
+      <h2>Thin features</h2>
+      <div class="vp" data-vp="tail"><canvas aria-label="Dog mesh with the short tail highlighted in crimson. Drag to rotate."></canvas></div>
+      <figcaption data-step="2">Tail · Tiny volume, high Chamfer error</figcaption>
+    </figure>
+    <figure>
+      <h2>Accuracy vs. count</h2>
+      <div class="vp" data-vp="budget"><canvas aria-label="One fitted rod primitive beside the 23 fitted pot primitives. Drag to rotate both models."></canvas></div>
+      <figcaption data-step="3"><span>Rod · 1 primitive<small>93% IoU</small></span><span>Pot · 23 primitives<small>95% IoU</small></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide" data-id="4" data-part="1" data-time="45" data-steps="4">
+  <header><h1>Low-degree SH star-domain primitive</h1><span class="tag">sh_primitive.py</span></header>
+  <div class="body s3">
+    <div class="stage3d">
+      <div class="vp" data-vp="shMorph"><canvas aria-label="Live SH primitive with a wire grid: blue where the surface is dented, red where it bulges"></canvas></div>
+      <div class="dock">
+        <div class="seg" data-group="shDegree">
+          <button class="on" data-value="1">c=0</button>
+          <button data-value="2">ℓ≤2</button>
+          <button data-value="3">ℓ≤3</button>
+          <button data-value="4">ℓ≤4</button>
+        </div>
+        <button class="chip on" data-toggle="shWire" aria-pressed="true">wire</button>
+        <i class="rdbu" role="img" aria-label="Colour scale: blue dent, white ellipsoid, red bulge"></i>
+      </div>
+    </div>
+    <div class="card3">
+      <figure class="build" data-at="0 1 2 3">
+        <div class="half"><img src="./assets/sh-primitive-construction.jpg" alt="Step 1: all SH coefficients zero, a unit sphere. Step 2: add SH degrees 2 to 4."></div>
+        <div class="half b"><img src="./assets/sh-primitive-construction.jpg" alt="Step 3: scale by s. Step 4: rotate by R and move to t."></div>
+      </figure>
+      <figure class="count" data-at="4">
+        <div class="params"><img src="./assets/sh-parameters-per-primitive.png" alt="Parameters per primitive at L = 4: 9 for the affine frame plus 21 SH coefficients = 30"></div>
+        <p class="result"><b>9+21 = 30</b> floats</p>
+        <button class="link" data-modal="basis">Y<sub>ℓm</sub> basis</button>
+      </figure>
+    </div>
+  </div>
+  <div class="modal" data-modal-id="basis" hidden>
+    <img src="./assets/sh-basis-pyramid.jpg" alt="Real spherical harmonics, degrees 0 to 4">
+  </div>
+</section>
+
+<section class="slide index" data-id="idx12" data-kind="index" data-part="2" data-time="5">
+  <div class="vp" data-vp="idx12"><canvas aria-label="Turning wireframe of the dog mesh"></canvas></div>
+  <div class="col">
+    <p class="handoff">Speaker 2</p>
+    <ol class="toc">
+      <li class="done"><i>✓</i><span>1 Problem &amp; Primitive</span></li>
+      <li class="now"><i>▶&#xFE0E;</i><span>2 Part SDFs &amp; Masks</span></li>
+      <li><i>3</i><span>SH Fitting</span></li>
+      <li><i>4</i><span>Results</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 2 · Speaker 2 · 2:30 ============================== -->
+
+<section class="slide" data-id="5" data-part="2" data-time="45" data-steps="3">
+  <header><h1>One pipeline, three stages</h1></header>
+  <div class="body s4">
+    <ol class="stages">
+      <li class="own"><i>1</i><p><b>part_sdf/</b><span>128³ SDF tree</span></p></li>
+      <li class="fork"><i>2</i><p><b>care_mask</b><span>+57/−2 fork</span></p></li>
+      <li class="own"><i>3</i><p><b>sh_fitting/</b><span>100% original</span></p></li>
+    </ol>
+    <div class="vp" data-vp="pipeline"><canvas aria-label="The dog mesh shows its parts, the parts move apart, then SH primitives take their place and join"></canvas></div>
+    <p class="result" data-step="3"><b>0.9654</b> IoU<i></i><b>127 s</b></p>
+  </div>
+</section>
+
+<section class="slide" data-id="6" data-part="2" data-time="50" data-steps="5">
+  <header><h1>Mesh → part SDFs</h1><span class="tag">part_sdf/</span></header>
+  <div class="body s5">
+    <nav class="s5-flow" aria-label="Part SDF stages">
+      <button>1 input mesh</button><i aria-hidden="true">→</i>
+      <button>2 PartField: surface labels</button><i aria-hidden="true">→</i>
+      <button>3 seeds</button><i aria-hidden="true">→</i>
+      <button>4 fill the inside</button><i aria-hidden="true">→</i>
+      <button>5 part SDF of one node</button><i aria-hidden="true">→</i>
+      <button>6 part SDFs for every node</button>
+    </nav>
+    <div class="vp s5-scene" data-vp="partFlow">
+      <canvas data-vp="partFlow" aria-label="Dog mesh to part SDFs, drag to orbit" aria-describedby="s5-caption"></canvas>
+    </div>
+    <div class="s5-bar">
+      <div id="s5-caption" aria-live="polite">
+        <p data-at="0">watertight mesh + dense source SDF on a 128³ grid</p>
+        <p data-at="1">face features → clustering tree → labels per face</p>
+        <p data-at="2">inside voxels next to the outside take the nearest face's label (slice x = 0.07; grey = still unlabelled)</p>
+        <p data-at="3">each voxel: label of the nearest seed along paths inside the shape (geodesic Dijkstra), then light smoothing</p>
+        <p data-at="4">sdf_part = max(sdf_shape, sdf_region) (node 29, red inside)</p>
+        <p data-at="5">marching-cubes meshes of the 8-part cut (exploded)</p>
+        <div class="s5-key" data-at="4">
+          <span>part surface (SDF = 0)</span><span>whole shape</span><span>cut face (don't care)</span>
+        </div>
+      </div>
+      <div class="s5-kpi"><span><b>0</b> errors</span> · <span><b>0.005–0.030</b> vox</span> · <span><b>31–42</b> s</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="7" data-part="2" data-time="50" data-steps="2">
+  <header><h1>Cut-face don't-care masks</h1><span class="tag">care_mask.py</span></header>
+  <div class="body s6">
+    <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: the neighbour interior and the cut face are don't-care; the seam gap closes"></video>
+    <div class="side">
+      <figure class="crop">
+        <div class="crop-win"><img src="./assets/mesh-to-part-sdfs-dog.jpg" alt="Real SDF slice of dog node 29 with the cut face marked as don't care"></div>
+        <figcaption class="cap">dog node 29</figcaption>
+      </figure>
+      <div class="col">
+        <ul class="rules" data-step="1">
+          <li><span class="tag">occ</span> T&lt;−τ &amp; R&gt;0</li>
+          <li><span class="tag">surf</span> T&lt;−τ</li>
+        </ul>
+        <p class="bug" data-step="2"><b>v1</b> R&gt;−τ<br>18% hollow</p>
+        <p class="diff" data-step="2"><b>+57/−2</b> 3 files</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide index" data-id="idx23" data-kind="index" data-part="3" data-time="5" data-steps="1">
+  <div class="vp" data-vp="idx23"><canvas data-vp="idx23" aria-label="One rotating SH primitive fits a bent target and splits into two. Drag to orbit."></canvas></div>
+  <div class="col">
+    <p class="handoff">Speaker 3</p>
+    <ol class="toc">
+      <li class="done"><i>✓</i><span>1 Problem &amp; Primitive</span></li>
+      <li class="done"><i>✓</i><span>2 Part SDFs &amp; Masks</span></li>
+      <li class="now"><i>▶&#xFE0E;</i><span>3 Fitting &amp; Split</span></li>
+      <li><i>4</i><span>Results</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 3 · Speaker 3 · 2:30 ============================== -->
+
+<section class="slide" data-id="8" data-part="3" data-time="45" data-steps="2">
+  <header><h1>Masks win, fixed cuts bloat</h1><span class="tag">PARTWISE_RESFIT.md</span></header>
+  <div class="body s7">
+    <svg class="bars" id="partwiseChart" viewBox="0 0 800 452" role="img" aria-label="IoU and primitive count for dog, hand and pot: whole-shape ResFit, K=8 plain, K=8 don't-care"></svg>
+    <ul class="pills">
+      <li><b>10/10</b><span>don't-care beats plain</span></li>
+      <li class="red" data-step="1"><b>2–4×</b><span>primitives vs. whole</span></li>
+      <li class="next" data-step="2"><span>Next</span><b>adaptive SH split</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-id="9" data-part="3" data-time="50" data-steps="4">
+  <header><h1>PCA init, masked loss, degree schedule</h1><span class="tag">init.py</span><span class="tag">fit.py</span></header>
+  <div class="body sv">
+    <video class="hero" src="./assets/manim/degree_schedule.mp4" preload="auto" muted playsinline aria-label="Animation: masked part target and the coarse-to-fine degree schedule"></video>
+    <ul class="pills">
+      <li data-step="1"><b>PCA init</b><span>s = √(5λ)</span></li>
+      <li data-step="2"><b>Masked loss</b><span>occ + surface + f²</span></li>
+      <li data-step="3"><b>250 steps</b><span>per degree stage</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-id="10" data-part="3" data-time="50" data-steps="6">
+  <header><h1>Adaptive tree split, joint refinement</h1><span class="tag">split.py</span></header>
+  <div class="body sv">
+    <video class="hero" src="./assets/manim/adaptive_tree_split.mp4" preload="auto" muted playsinline aria-label="Animation: the part tree splits where the fit is poor, then a joint refinement closes seams"></video>
+    <ul class="pills">
+      <li data-step="1"><b>Split if</b><span>IoU &lt; 0.8 or coverage &lt; 0.95</span></li>
+      <li data-step="3"><b>1.5179 → 0.0871</b><span>dog CD with coverage</span></li>
+      <li data-step="6"><b>Joint refine</b><span>hard-min union, 10–25 s</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide index" data-id="idx34" data-kind="index" data-part="4" data-time="5" data-steps="1">
+  <div class="vp" data-vp="idx34"><canvas aria-label="Turning SH primitives of the dog with wire grids; they move apart on click"></canvas></div>
+  <div class="col">
+    <p class="handoff">Speaker 4</p>
+    <ol class="toc">
+      <li class="done"><i>✓</i><span>1 Problem &amp; Primitive</span></li>
+      <li class="done"><i>✓</i><span>2 Part SDFs &amp; Masks</span></li>
+      <li class="done"><i>✓</i><span>3 Fitting &amp; Split</span></li>
+      <li class="now"><i>▶&#xFE0E;</i><span>4 Results &amp; Limits</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 4 · Speaker 4 · 2:45 ============================== -->
+
+<section class="slide" data-id="11" data-part="4" data-time="45" data-steps="1">
+  <header>
+    <h1>5-shape benchmark</h1>
+    <div class="seg" data-group="bench">
+      <button class="on" data-value="base">vs. Baseline (Rand-K8)</button>
+      <button data-value="sota">vs. SOTA (ResFit)</button>
+    </div>
+  </header>
+  <div class="body s10">
+    <table class="bench" id="benchTable" aria-label="Per shape and as the mean of the five shapes: volume IoU, surface IoU, Chamfer distance, primitive count, and overlap or time, for our SH-L4_refine run against the selected method. Source: sh_fitting/RESULTS.md."></table>
+    <p class="key"><span class="other" id="benchOther"></span><span class="ours">SH-L4_refine</span></p>
+  </div>
+</section>
+
+<section class="slide" data-id="12" data-part="4" data-time="40" data-steps="2">
+  <header>
+    <h1>All 5 shapes: original vs. reconstructed</h1>
+    <div class="seg" data-group="compare">
+      <button class="on" data-value="union">Union mesh</button>
+      <button data-value="prims">SH primitives</button>
+      <button data-value="explode">Explode 3D</button>
+    </div>
+  </header>
+  <div class="body s11">
+    <ul class="rows"><li>Original</li><li>Reconstructed</li></ul>
+    <div class="vp" data-vp="compareAll5"><canvas aria-label="Five columns: dog, hand, pot, rod, sofa. Top row: the original meshes. Bottom row: the reconstruction of each shape as a union mesh, as SH primitives, or as SH primitives moved apart. One drag turns all ten views."></canvas></div>
+    <ul class="shapes">
+      <li><b>dog</b><span><i>0.970</i><i>17p</i></span></li>
+      <li><b>hand</b><span><i>0.924</i><i>12p</i></span></li>
+      <li><b>pot</b><span><i>0.951</i><i>23p</i></span></li>
+      <li><b>rod</b><span><i>0.926</i><i>1p</i></span></li>
+      <li><b>sofa</b><span><i>0.957</i><i>17p</i></span></li>
+    </ul>
+    <p class="cap"><i>L=4</i><i>geometric-only live fits</i><i>drag to orbit all 10</i></p>
+  </div>
+</section>
+
+<section class="slide" data-id="13" data-part="4" data-time="35" data-steps="5">
+  <header><h1>Ablations: what drives accuracy?</h1></header>
+  <div class="body sv">
+    <video class="hero" src="./assets/manim/ablation_bars.mp4" preload="auto" muted playsinline aria-label="Animation: IoU bars per shape for no split at K=8, SH default, SH L4, and SH L4 refine"></video>
+    <ul class="pills">
+      <li class="red" data-step="5"><b>0.0871 → 1.5179</b><span>dog CD, no coverage rule</span></li>
+      <li data-step="1"><b>4/5 shapes</b><span>adaptive beats fixed K=8</span></li>
+      <li data-step="2"><b>+0.003…+0.029</b><span>IoU from L=4</span></li>
+      <li class="ink" data-step="3"><b>Mixed</b><span>PartField vs. 2-means</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-id="14" data-part="4" data-time="40" data-steps="4" data-close-step="4">
+  <header><h1>Limits, unseen shapes, close</h1></header>
+  <div class="body s13">
+    <div class="vp" data-vp="limits">
+      <canvas aria-label="Rod and cube, each fitted with one SH primitive of degree 4; the sharp target is drawn over it as a wireframe"></canvas>
+      <p class="cap">ℓ≤4 SH fit<span data-step="1"> + sharp target</span></p>
+    </div>
+    <div class="col">
+      <ul class="pills">
+        <li class="red" data-step="1"><b>Band-limited</b><span>rod 0.912 vs. 0.971<span data-step="2"> · cube 0.89</span></span></li>
+        <li class="red" data-step="3"><b>Overlap 0.3–0.7</b><span>ResFit 0.00–0.29</span></li>
+        <li class="red" data-step="3"><b>Single seed</b><span>±0.01 IoU noise</span></li>
+      </ul>
+      <div class="closing" data-step="4">
+        <p class="cli">python run.py --obj new.obj --L 4 --refine</p>
+        <p class="take"><b>Organic → SH</b><b>CAD → SuperFrusta</b><b class="blue">Next: hybrid</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== BACKUP · Q&A (not on the 10:00 clock) ============================== -->
+
+<section class="slide" data-id="b1" data-kind="backup" data-part="5">
+  <header><h1>Attribution and unseen-shape path</h1></header>
+  <div class="body sb1">
+    <div class="matrix">
+      <article class="up">
+        <h2>Upstream</h2>
+        <p><span class="tag">PartField/</span></p>
+        <p><span class="tag">superfit/</span> eval, sampling</p>
+      </article>
+      <article class="fork">
+        <h2>Fork <small>+57/−2</small></h2>
+        <p><span class="tag">superfit 0e58a63</span></p>
+        <p><span class="tag">care_mask.py</span> 4 files</p>
+      </article>
+      <article class="own">
+        <h2>Original</h2>
+        <p><span class="tag">part_sdf/</span><span class="tag">sh_fitting/</span><span class="tag">tools/</span></p>
+      </article>
+    </div>
+    <p class="cli">python run.py --obj new.obj --L 4 --refine --tag unseen</p>
+    <ol class="flowbar">
+      <li>new.obj</li>
+      <li>PartField <b>~35 s</b></li>
+      <li>fit <b>1–4 min</b></li>
+      <li>meshes + primitives.npz</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-id="b2" data-kind="backup" data-part="5">
+  <header><h1>SH basis, sanity tests, defaults</h1></header>
+  <div class="body sb2">
+    <img class="pyramid" src="./assets/sh-basis-pyramid.jpg" alt="Real spherical harmonics, degrees 0 to 4; degrees 0 and 1 are not part of the model">
+    <div class="col">
+      <ul class="meter">
+        <li style="--w:99.8%"><span>sphere</span><i></i><b>0.998</b></li>
+        <li style="--w:99.9%"><span>ellipsoid</span><i></i><b>0.999</b></li>
+        <li style="--w:97.7%"><span>peanut</span><i></i><b>0.977</b></li>
+        <li style="--w:89.2%"><span>cube</span><i></i><b>0.892</b></li>
+        <li class="red" style="--w:38.6%"><span>U-shape</span><i></i><b>0.386</b></li>
+      </ul>
+      <p class="cap">eval IoU, one primitive</p>
+      <img class="sanity" src="./assets/renders/sanity-peanut-cube.png" alt="Peanut and cube cross-sections for degrees 1 to 4 with IoU">
+      <ul class="defaults">
+        <li><span>L</span><b>3 / 4</b></li>
+        <li><span>steps</span><b>250</b></li>
+        <li><span>lr</span><b>0.01</b></li>
+        <li><span>split IoU</span><b>0.8</b></li>
+        <li><span>coverage</span><b>0.95</b></li>
+        <li><span>max prims</span><b>24</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<aside id="hud" hidden aria-label="Speaker timer"><b id="hudClock">10:00</b><span id="hudSlide"></span></aside>
+<div id="deckControls">
+  <button id="fullscreenButton" type="button" aria-label="Fullscreen (F)" title="Fullscreen (F)" aria-keyshortcuts="F" aria-pressed="false">
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+      <path d="M3 8V3H8 M12 3H17V8 M17 12V17H12 M8 17H3V12"/>
+      <path d="M8 3V8H3 M17 8H12V3 M12 17V12H17 M3 12H8V17"/>
+    </svg>
+  </button>
+  <button id="presenterButton" type="button" title="Open the Presenter View (S)">Presenter</button>
+</div>
+<aside id="drawer" hidden aria-label="Speaker notes for rehearsal">
+  <header><b id="drawerTitle"></b><span id="drawerBeat"></span><span class="keys">N closes</span></header>
+  <div id="drawerNotes"></div>
+  <div id="drawerNext"></div>
+</aside>
+
+<script src="assets/meshes/mesh_data.js"></script>
+<script src="assets/meshes/dog_part_flow.js"></script>
+<script src="notes_data.js"></script>
+<script src="webgpu_engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
