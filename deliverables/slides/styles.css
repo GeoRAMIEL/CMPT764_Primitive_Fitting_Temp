@@ -232,35 +232,7 @@ video.hero {
 .io-arrow .flow { stroke: var(--c-blue); stroke-width: 3; }
 .io-arrow .head { fill: var(--c-blue); }
 
-/* ------------------------------------------------------------ slide 2 */
-
-/* Left: the fitted parts of the dog in 3D, the legend above and two numbers below. Right: the seam diagram. */
-.s2 { display: grid; grid-template-columns: 1fr 548px; gap: 24px; }
-.s2 .col { gap: 6px; }
-.legend { display: flex; gap: 22px; font-size: 15px; font-weight: 600; color: rgba(24, 28, 36, 0.7); }
-.legend span { display: flex; align-items: center; gap: 8px; }
-.legend span::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--c-blue); }
-.legend .cutface::before { background: var(--c-red); }
-.fails { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.fails li { display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; border-left-width: 4px; border-color: var(--c-ink); border-radius: 4px 12px 12px 4px; background: rgba(24, 28, 36, 0.05); }
-.fails b { font-size: 25px; line-height: 1.1; letter-spacing: -0.015em; }
-.fails span { font-size: 14px; color: rgba(24, 28, 36, 0.72); }
-.fails li.red { border-color: var(--c-red); background: rgba(178, 24, 43, 0.06); }
-.fails li.red b { color: var(--c-red); }
-.seam-box { display: flex; flex-direction: column; justify-content: center; gap: 22px; min-width: 0; }
-.seam { width: 100%; }
-.seam .gap { fill: var(--c-red); }
-.seam .wh { fill: var(--c-bg); }
-.seam .pa { fill: rgba(33, 102, 172, 0.88); }
-.seam .pb { fill: rgba(33, 102, 172, 0.5); }
-.seam .outline { stroke: var(--c-ink); stroke-width: 2.5; }
-.seam .cut { stroke: var(--c-ink); stroke-width: 2; stroke-dasharray: 6 5; }
-/* The click closes the don't-care seam and keeps it closed: both parts stay over the cut. */
-.slide[data-cur="1"] .seam .grow-a { animation: none; transform: translateX(44px); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-.slide[data-cur="1"] .seam .grow-b { animation: none; transform: translateX(-44px); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-.need { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--c-blue); }
-.need b { margin-right: 4px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(24, 28, 36, 0.55); }
-.need span { padding: 8px 14px; border-radius: 10px; background: rgba(33, 102, 172, 0.09); white-space: nowrap; }
+/* ------------------------------------------------------------ slide 3 (id 3): three tensions */
 
 /* Slide 3. Each click brings one more model pair and its caption into focus. */
 .tensions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: center; }

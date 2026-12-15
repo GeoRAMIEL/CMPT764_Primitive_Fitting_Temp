@@ -8,12 +8,12 @@
 //   - the first line of every beat with step > 0 starts with "(click)": press the key, then say the line;
 //   - cue: what the click shows on the audience screen.
 // Timing: 10:00 for 4 speakers (2:15, 2:30, 2:30, 2:45). durationSec is the plan per slide:
-//   5 + 40 + 25 + 20 + 45 | 5 + 70 + 75 | 5 + 50 + 45 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
-// Parts: 1 = Slides 1-4 (problem, our primitive), 2 = ids 5-6 (pipeline, part SDFs),
+//   5 + 55 + 20 + 55 | 5 + 70 + 75 | 5 + 50 + 45 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
+// Parts: 1 = ids 1, 3, 4 (problem, our primitive), 2 = ids 5-6 (pipeline, part SDFs),
 //        3 = ids 9, 7, 10 (fitting, loss mask, split), 4 = ids 11-14 (results, limits).
-// Slide ids are stable; the displayed numbers (1/13 ... 13/13) come from the order: ids 9, 7, 10 are Slides 7, 8, 9.
+// Slide ids are stable; the displayed numbers (1/12 ... 12/12) come from the order (ids 2 and 8 were removed).
 
-window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '2', '3', '4', 'idx12', '5', '6', 'idx23', '9', '7', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
+window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '3', '4', 'idx12', '5', '6', 'idx23', '9', '7', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
 
 window.SPEAKER_SPLITS = [
   { speaker: 'Speaker 1', seconds: 135 },
@@ -30,7 +30,7 @@ window.SLIDE_NOTES = {
     ] }],
   },
   title: {
-    label: 'Opening 2', title: 'CMPT764-SH-Primitive-Fitting', speaker: 'Pre-roll', durationSec: 0,
+    label: 'Opening 2', title: 'Adaptive Shape Fitting with Spherical Harmonic Primitives', speaker: 'Pre-roll', durationSec: 0,
     beats: [{ step: 0, cue: 'Camera descends to eye level above the title and credits', lines: [
       'We are Hebin Yao, Yueyang Li, Eric Liu and Yuehai Zhou.',
       'We will show how we fit spherical harmonic primitives to a mesh.',
@@ -50,42 +50,26 @@ window.SLIDE_NOTES = {
     label: 'Slide 1',
     title: 'Dense mesh in, compact primitives out',
     speaker: 'Speaker 1',
-    durationSec: 40,
+    durationSec: 55,
     beats: [
       { step: 0, cue: 'Input mesh and SH fit turn together', lines: [
-        'Imagine editing this dog one triangle at a time.',
-        'We want to edit whole parts, like a leg or the head, without training a model on dogs.',
-        'On the left is the original mesh from an OBJ file, which can have gaps.',
+        'Our task is to describe a dense mesh with a few simple primitives.',
+        'On the left is the input, any OBJ mesh, and on the right is our fit of the dog with 12 primitives.',
+        'Each primitive is a star-shaped solid whose radius in every direction is a low-degree spherical harmonic expansion.',
       ] },
       { step: 1, click: true, cue: 'Separate the 12 primitives', lines: [
-        '(click) On the right, you can see all 12 spherical harmonic primitives as they move apart.',
-        'We can change the size, position and shape of each piece independently.',
+        '(click) Pulled apart, each primitive is one smooth closed surface with its own bulges and dents.',
+        'Our question is how much shape one such primitive can express, and how few of them a whole object needs.',
       ] },
       { step: 2, click: true, cue: 'Reassemble the fitted dog', lines: [
-        '(click) The parts now form one dog, but look at the seams where they meet.',
-      ] },
-    ],
-  },
-
-  '2': {
-    label: 'Slide 2',
-    title: 'Global and fixed-partition fitting fail',
-    speaker: 'Speaker 1',
-    durationSec: 25,
-    beats: [
-      { step: 0, cue: 'Outer surface in blue · exposed cuts in red', lines: [
-        'Blue marks the outer surface and red marks internal cuts.',
-        'Stopping at each cut leaves gaps across 3 to 15 percent of the surface.',
-      ] },
-      { step: 1, click: true, cue: 'Join the parts, close the seam and reveal the costs', lines: [
-        '(click) Letting parts overlap hides the cuts and shrinks the gap to at most 1.6 percent.',
-        'Global fitting takes minutes, while a fixed partition triples the primitive count on this dog.',
+        '(click) We find every primitive parameter by gradient descent, starting from parts of a pretrained PartField segmentation.',
+        'Next, why this fitting is hard.',
       ] },
     ],
   },
 
   '3': {
-    label: 'Slide 3',
+    label: 'Slide 2',
     title: 'Three tensions make fitting hard',
     speaker: 'Speaker 1',
     durationSec: 20,
@@ -106,10 +90,10 @@ window.SLIDE_NOTES = {
   },
 
   '4': {
-    label: 'Slide 4',
+    label: 'Slide 3',
     title: 'Low-degree SH star-domain primitive',
     speaker: 'Speaker 1',
-    durationSec: 45,
+    durationSec: 55,
     beats: [
       { step: 0, cue: 'Ellipsoid with all shape coefficients at zero', lines: [
         'Our primitive is a star-shaped solid in a local affine frame.',
@@ -147,7 +131,7 @@ window.SLIDE_NOTES = {
   },
 
   '5': {
-    label: 'Slide 5',
+    label: 'Slide 4',
     title: '2 Main Stages of Our Method',
     speaker: 'Speaker 2',
     durationSec: 70,
@@ -170,7 +154,7 @@ window.SLIDE_NOTES = {
   },
 
   '6': {
-    label: 'Slide 6',
+    label: 'Slide 5',
     title: 'Mesh → part SDFs',
     speaker: 'Speaker 2',
     durationSec: 75,
@@ -213,7 +197,7 @@ window.SLIDE_NOTES = {
   },
 
   '9': {
-    label: 'Slide 7',
+    label: 'Slide 6',
     title: 'PCA init, masked loss, degree schedule',
     speaker: 'Speaker 3',
     durationSec: 50,
@@ -242,7 +226,7 @@ window.SLIDE_NOTES = {
   },
 
   '7': {
-    label: 'Slide 8',
+    label: 'Slide 7',
     title: 'Loss mask',
     speaker: 'Speaker 3',
     durationSec: 45,
@@ -265,7 +249,7 @@ window.SLIDE_NOTES = {
   },
 
   '10': {
-    label: 'Slide 9',
+    label: 'Slide 8',
     title: 'Adaptive tree split, joint refinement',
     speaker: 'Speaker 3',
     durationSec: 50,
@@ -312,7 +296,7 @@ window.SLIDE_NOTES = {
   },
 
   '11': {
-    label: 'Slide 10',
+    label: 'Slide 9',
     title: '5-shape benchmark',
     speaker: 'Speaker 4',
     durationSec: 45,
@@ -332,7 +316,7 @@ window.SLIDE_NOTES = {
   },
 
   '12': {
-    label: 'Slide 11',
+    label: 'Slide 10',
     title: 'All 5 shapes: original vs. reconstructed',
     speaker: 'Speaker 4',
     durationSec: 40,
@@ -354,7 +338,7 @@ window.SLIDE_NOTES = {
   },
 
   '13': {
-    label: 'Slide 12',
+    label: 'Slide 11',
     title: 'Ablations: what drives accuracy?',
     speaker: 'Speaker 4',
     durationSec: 35,
@@ -382,7 +366,7 @@ window.SLIDE_NOTES = {
   },
 
   '14': {
-    label: 'Slide 13',
+    label: 'Slide 12',
     title: 'Limits, unseen shapes, close',
     speaker: 'Speaker 4',
     durationSec: 40,

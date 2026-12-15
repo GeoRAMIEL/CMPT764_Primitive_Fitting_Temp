@@ -28,24 +28,25 @@ Keep both views usable offline by double-clicking their HTML files.
 
 ## Running order and timing
 
-Keep 21 slides and 65 click beats, including Step 0 on each slide.
-Slide numbers come from the order; each slide keeps its `data-id`. Slides 7, 8, 9 are ids
-`9`, `7`, `10` and Slides 10–13 are ids `11`–`14` (id `8` was removed). Ids, not numbers,
+Keep 20 slides and 63 click beats, including Step 0 on each slide.
+Slide numbers come from the order; each slide keeps its `data-id`. Slides 2–5 are ids
+`3`–`6`, Slides 6, 7, 8 are ids `9`, `7`, `10` and Slides 9–12 are ids `11`–`14`
+(ids `2` and `8` were removed). Ids, not numbers,
 key `cueFrames`, `stepHooks` and the notes.
 Keep the two Apple-style openings at `0:00` each, in order `orbit`, then `title`.
 Leave the timer paused until the Part 1 index (`idx01`). Press `P` there to start exactly `10:00`.
-Number only the 13 content slides from `1/13` through `13/13`.
+Number only the 12 content slides from `1/12` through `12/12`.
 Each section index takes `0:05` within the incoming speaker's time.
 
 | Speaker | Time | Slides in order |
 | --- | --- | --- |
-| S1 | 2:15 | `idx01`, 1–4 |
-| S2 | 2:30 | `idx12`, 5–6 |
-| S3 | 2:30 | `idx23`, 7–9 |
-| S4 | 2:45 | `idx34`, 10–13 |
+| S1 | 2:15 | `idx01`, 1–3 |
+| S2 | 2:30 | `idx12`, 4–5 |
+| S3 | 2:30 | `idx23`, 6–8 |
+| S4 | 2:45 | `idx34`, 9–12 |
 
 End with untimed Q&A backups B1 and B2 (`b1`, `b2`).
-Keep the exact Opening 2 title `CMPT764-SH-Primitive-Fitting` and team order.
+Keep the exact Opening 2 title `Adaptive Shape Fitting with Spherical Harmonic Primitives` and team order.
 
 1. Hebin Yao
 2. Yueyang Li
@@ -54,7 +55,7 @@ Keep the exact Opening 2 title `CMPT764-SH-Primitive-Fitting` and team order.
 
 On `idx01`, highlight Problem & Primitive beside the assembled dog. Only a drag turns it.
 Part 1 must explain why the problem matters, what goes in, and what comes out.
-Use live 3D examples on Slide 3 to show why fitting is hard. Avoid bullet-only explanations.
+Use live 3D examples on Slide 2 (id `3`) to show why fitting is hard. Avoid bullet-only explanations.
 
 ## Visual rules
 
@@ -75,7 +76,7 @@ Start every story animation, Manim video, and state or degree morph paused at St
 Never autoplay on entry. Each click plays one segment and holds the next cue frame.
 Back seeks to the previous cue and pauses there. Keep `cueFrames` in `app.js` in sync.
 The four Manim videos have 17 segments at 30 frames per second across
-Slide 7 (4), Slide 8 (2), Slide 9 (6), and Slide 12 (5) (ids `9`, `7`, `10`, `13`).
+Slide 6 (4), Slide 7 (2), Slide 8 (6), and Slide 11 (5) (ids `9`, `7`, `10`, `13`).
 
 Allow only these two continuous ambient loops without a click.
 
@@ -109,9 +110,9 @@ Every 3D viewport must work on WebGPU, then fall back to WebGL2 and Canvas2D.
   and `?renderer=canvas2d` with zero console errors, page errors, or failed requests.
 - Check all steps for the four colors, Inter, fewer than 100 visible words, and exact
   `1280x720` fit with no overflow. Test Fullscreen and `F` without advancing.
-- Verify 21 slides, exactly `10:00`, and all four speaker times. Check all 17 segments
+- Verify 20 slides, exactly `10:00`, and all four speaker times. Check all 17 segments
   forward and back. Confirm zero videos play at Step 0.
-- Check all 65 beats against slide steps in both directions and in both notes views.
+- Check all 63 beats against slide steps in both directions and in both notes views.
   Require zero matches for `\d+\.\d{3,}` in spoken lines.
 - Capture and visually inspect PNGs of changed slides at each affected step.
 - Remove temporary files. Check `git status --short` for a clean tree apart from intended edits.

@@ -626,7 +626,6 @@ const EXPLODE_REACH = 0.55; // an SH primitive moves this far from the centre of
 const SH_WIRE = 0.6;         // strength of the wire grid on the Slide 4 primitive
 const SHAPES = ['dog', 'hand', 'pot', 'rod', 'sofa']; // the five course shapes, in the column order of Slide 12
 const COMPARE_MODES = ['union', 'prims', 'explode'];  // row 2 of Slide 12, one mode per click step
-const CUT_MARGIN = 0.04; // Slide 2: a surface point is a cut face when it is this far inside another primitive (radial measure)
 
 const clay = (geom, extra = {}) => makeItem(geom, { ...CLAY, ...extra });
 
@@ -666,67 +665,6 @@ function radialMeasure(p, x) {
   const q = [0, 1, 2].map((j) => (R[j] * v[0] + R[3 + j] * v[1] + R[6 + j] * v[2]) / p.s[j]); // R^T v / s
   const rho = Math.hypot(...q) || 1e-9;
   return rho / Math.exp(shLogR(p.c, q[0] / rho, q[1] / rho, q[2] / rho, 4));
-}
-
-/**
- * Slide 2: every fitted primitive as two meshes. `outer`: the part of its surface that is on the outside
- * of the shape. `cut`: the part that is inside another primitive, i.e. the face at an internal cut, which
- * the union hides. The border between the two follows the line where g = 0 (triangles are cut along it),
- * g(x) = min over the other primitives of radialMeasure(x) - 1 + CUT_MARGIN.
- */
-function cutFaceMeshes(prims, level) {
-  const { dirs, indices } = sphereGeometry(level), count = dirs.length / 3;
-  return prims.map((prim, k) => {
-    const P = new Float64Array(count * 3), N = new Float64Array(count * 3), g = new Float64Array(count);
-    for (let i = 0; i < count; i++) {
-      const x = shSurfacePoint(prim, [dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2]]);
-      P.set(x, i * 3);
-      let least = Infinity;
-      prims.forEach((other, j) => { if (j !== k) least = Math.min(least, radialMeasure(other, x)); });
-      g[i] = least - 1 + CUT_MARGIN;
-    }
-    // Vertex normals: the sum of the face normals around a vertex, turned away from the centre.
-    for (let f = 0; f < indices.length; f += 3) {
-      const [a, b, c] = [indices[f] * 3, indices[f + 1] * 3, indices[f + 2] * 3];
-      const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], w = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
-      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-      for (const v of [a, b, c]) for (let j = 0; j < 3; j++) N[v + j] += n[j];
-    }
-    for (let i = 0; i < count; i++) {
-      const n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
-      const out = n[0] * (P[i * 3] - prim.t[0]) + n[1] * (P[i * 3 + 1] - prim.t[1]) + n[2] * (P[i * 3 + 2] - prim.t[2]);
-      const len = (Math.hypot(...n) || 1) * (out < 0 ? -1 : 1);
-      for (let j = 0; j < 3; j++) N[i * 3 + j] = n[j] / len;
-    }
-    const sides = [{ vertices: [], normals: [] }, { vertices: [], normals: [] }]; // 0: outer, 1: cut
-    const corner = (i) => ({ p: [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], n: [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], g: g[i] });
-    const cross = (a, b) => { // the point of the edge a-b where g = 0
-      const t = a.g / (a.g - b.g), mix = (u, w) => u.map((v, j) => v + (w[j] - v) * t);
-      return { p: mix(a.p, b.p), n: mix(a.n, b.n), g: 0 };
-    };
-    const emit = (side, ...tri) => {
-      for (const v of tri) {
-        sides[side].vertices.push(...v.p);
-        sides[side].normals.push(...v.n);
-      }
-    };
-    for (let f = 0; f < indices.length; f += 3) {
-      const tri = [corner(indices[f]), corner(indices[f + 1]), corner(indices[f + 2])];
-      const isCut = tri.map((v) => v.g < 0), cutCount = isCut.filter(Boolean).length;
-      if (cutCount === 0 || cutCount === 3) {
-        emit(cutCount ? 1 : 0, ...tri);
-        continue;
-      }
-      // One corner is alone on its side: it keeps a small triangle, the other two corners keep a quad.
-      const lone = isCut.indexOf(cutCount === 1), [a, b, c] = [tri[lone], tri[(lone + 1) % 3], tri[(lone + 2) % 3]];
-      const ab = cross(a, b), ac = cross(a, c), side = isCut[lone] ? 1 : 0;
-      emit(side, a, ab, ac);
-      emit(1 - side, ab, b, c);
-      emit(1 - side, ab, c, ac);
-    }
-    const geometry = ({ vertices, normals }) => meshGeometry({ vertices, normals, indices: vertices.map((_, i) => i).filter((i) => i % 3 === 0).map((i) => i / 3) });
-    return { outer: geometry(sides[0]), cut: sides[1].vertices.length ? geometry(sides[1]) : null };
-  });
 }
 
 // The primitive with the strongest degree-3 terms: the clearest one to show how the SH degrees change a shape.
@@ -1073,26 +1011,6 @@ async function buildScenes() {
   stepHooks['1'] = (s, snap) => {
     heroSH.explodeTo(s === 1 ? 1 : 0, snap);
     heroMesh.flyTo(s === 1 ? { pitch: 0.46, zoom: 0.7, shift: [0, 0.14] } : { pitch: 0.22, zoom: 1, shift: [0, 0] }, snap);
-  };
-
-  /* Slide 2: the fitted primitives of the dog, apart. Blue: outer surface. Red: the faces at the internal cuts.
-     Click 1: the parts join, and the union hides every red face. */
-  const cutCentre = [0, 1, 2].map((k) => prims.reduce((sum, p) => sum + p.t[k], 0) / prims.length);
-  const cutItems = cutFaceMeshes(prims, level.many).flatMap(({ outer, cut }, k) => {
-    const d = prims[k].t.map((v, j) => v - cutCentre[j]), len = Math.hypot(...d) || 1;
-    const push = d.map((v) => (v / len) * 0.46);
-    const items = [makeItem(outer, { colA: 'blue', tint: SH_TINTS[k % 3], push })];
-    if (cut) items.push(makeItem(cut, { colA: 'red', tint: 0.96, lo: 0.34, push }));
-    return items;
-  });
-  const failDog = viewport('failDog', { yaw: 0.7, pitch: 0.3 });
-  failDog.setScene({ items: cutItems, orient: UPRIGHT.dog, scale: 0.94 });
-  stepHooks['2'] = (s, snap) => {
-    failDog.explodeTo(s === 0 ? 1 : 0, snap);
-    failDog.flyTo([
-      { pitch: 0.42, zoom: 0.7, shift: [0, 0.06] }, // room for the parts apart
-      { pitch: 0.24, zoom: 0.98, shift: [0, -0.08] },
-    ][s], snap);
   };
 
   // Slide 3. Stationary cameras let the presenter turn each comparison independently.
