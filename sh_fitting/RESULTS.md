@@ -99,6 +99,49 @@ sofa   SH-refine                   0.9502    0.8817    0.0886        17       35
 - **Overlap is high** (0.3–0.7): primitives may overhang into neighbouring parts by design (don't-care labels), as with
   part-wise ResFit.
 
+## Baseline: random ellipsoids (2026-12-15)
+
+`python random_baseline.py`: randomly initialised ellipsoids (our primitive at L=1), fitted jointly to the whole shape with
+our loss and optimizer, without segmentation, PCA init or splitting. Baseline rows: mean ± std of 3 seeds. "Ours" here is
+an L4 + refine rerun (seed 0) on the same machine, so it differs slightly from the table above. Its counts set the baseline's.
+
+Same number of primitives (`--budget prims`, the baseline comparison):
+
+| shape | method | IoU@128 | BiSurfIoU | CD@2048 | #prims | #floats | time [s] |
+|---|---|---|---|---|---|---|---|
+| dog | ours | **0.9566** | **0.8817** | **0.0833** | 13 | 390 | 133 |
+| dog | random ellipsoids | 0.9037 ± 0.0016 | 0.7809 ± 0.0045 | 0.1332 ± 0.0043 | 13 | 117 | 23 |
+| hand | ours | **0.9218** | **0.8521** | **0.0480** | 6 | 180 | 69 |
+| hand | random ellipsoids | 0.8002 ± 0.0093 | 0.6711 ± 0.0114 | 0.2273 ± 0.0492 | 6 | 54 | 15 |
+| pot | ours | **0.9556** | **0.8846** | **0.0979** | 22 | 660 | 227 |
+| pot | random ellipsoids | 0.9006 ± 0.0026 | 0.7598 ± 0.0070 | 0.3240 ± 0.0935 | 22 | 198 | 28 |
+| rod | ours | **0.9121** | 0.8219 | 0.1030 | 1 | 30 | 15 |
+| rod | random ellipsoids | 0.8773 ± 0.0050 | **0.8367 ± 0.0090** | **0.0554 ± 0.0021** | 1 | 9 | 7 |
+| sofa | ours | **0.9520** | **0.8884** | **0.0964** | 10 | 300 | 121 |
+| sofa | random ellipsoids | 0.8808 ± 0.0050 | 0.7453 ± 0.0095 | 0.1150 ± 0.0089 | 10 | 90 | 35 |
+
+Ours is better on: IoU@128 5/5, BiSurfIoU 4/5, CD@2048 4/5
+
+Same number of floats (`--budget floats`, harder control):
+
+| shape | method | IoU@128 | BiSurfIoU | CD@2048 | #prims | #floats | time [s] |
+|---|---|---|---|---|---|---|---|
+| dog | ours | 0.9566 | 0.8817 | 0.0833 | 13 | 390 | 133 |
+| dog | random ellipsoids | **0.9670 ± 0.0048** | **0.9112 ± 0.0096** | **0.0825 ± 0.0042** | 43 | 387 | 49 |
+| hand | ours | **0.9218** | **0.8521** | **0.0480** | 6 | 180 | 69 |
+| hand | random ellipsoids | 0.9162 ± 0.0191 | 0.8519 ± 0.0244 | 0.0638 ± 0.0262 | 20 | 180 | 23 |
+| pot | ours | **0.9556** | **0.8846** | 0.0979 | 22 | 660 | 227 |
+| pot | random ellipsoids | 0.9549 ± 0.0031 | 0.8786 ± 0.0080 | **0.0764 ± 0.0019** | 73 | 657 | 80 |
+| rod | ours | **0.9121** | 0.8219 | 0.1030 | 1 | 30 | 15 |
+| rod | random ellipsoids | 0.8934 ± 0.0041 | **0.8403 ± 0.0149** | **0.0521 ± 0.0030** | 3 | 27 | 12 |
+| sofa | ours | **0.9520** | **0.8884** | 0.0964 | 10 | 300 | 121 |
+| sofa | random ellipsoids | 0.9473 ± 0.0041 | 0.8856 ± 0.0086 | **0.0909 ± 0.0021** | 33 | 297 | 54 |
+
+Ours is better on: IoU@128 4/5, BiSurfIoU 3/5, CD@2048 1/5
+
+At equal primitive count ours wins IoU on every shape; the rod loses BiSurfIoU and CD. At equal float count the two are
+about tied on IoU, and the ellipsoids have the better CD on 4/5 shapes.
+
 ## Not done / next
 - multiple seeds; an equal-float-budget comparison with ResFit (e.g. its budget as `--max_prims`);
 - a cost-aware split rule (IoU gain per added parameter) instead of fixed thresholds;
