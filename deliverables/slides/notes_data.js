@@ -153,14 +153,14 @@ window.SLIDE_NOTES = {
     durationSec: 45,
     beats: [
       { step: 0, cue: 'Raw mesh and three stages', lines: [
-        'Our pipeline has three stages: blue is our own code, and red is a small fork.',
+        'Our pipeline has three stages, all our own code.',
       ] },
       { step: 1, click: true, cue: 'Orbit the labelled mesh', lines: [
         '(click) Stage one, part_sdf, is ours and wraps the unmodified PartField.',
         'It builds a dense 128 cubed signed distance field and a 39-node part tree, with one volume SDF per node.',
       ] },
       { step: 2, click: true, cue: 'Separate the parts', lines: [
-        '(click) Stage two is the care mask: a 57-line hook in our SuperFit fork that ignores the cut faces between parts.',
+        '(click) Stage two is the don’t-care mask: each part ignores the samples inside its neighbours, so primitives can overlap across the cuts.',
       ] },
       { step: 3, click: true, cue: 'Join the SH primitives and show the result', lines: [
         '(click) Stage three, sh_fitting, is fully ours: one low-degree SH primitive per part, adaptive splits, and a joint refinement.',
@@ -214,7 +214,6 @@ window.SLIDE_NOTES = {
       { step: 2, click: true, cue: 'Overhang closes the gap · bug and code changes', lines: [
         '(click) A one-voxel margin closes that gap.',
         'The old bug left hollow pockets on 18 percent of the sofa surface.',
-        'The mask changes three SuperFit files and leaves the original behaviour intact when switched off.',
         'Speaker 3 will show how we fit our SH primitives with it.',
       ] },
     ],
@@ -415,7 +414,6 @@ window.SLIDE_NOTES = {
     beats: [
       { step: 0, cue: 'Attribution cards and the unseen-shape command', lines: [
         'PartField and the SuperFit evaluation, sampling, and meshing code are used unmodified.',
-        'Our SuperFit fork touches 4 files with 57 added and 2 removed lines, on commit 0e58a63.',
         'The part_sdf, sh_fitting, and tools folders are fully our own code.',
         'For an unseen shape, one command runs PartField in about 35 seconds, fits in under 4 minutes, and writes the meshes, the primitives, and a summary.',
       ] },

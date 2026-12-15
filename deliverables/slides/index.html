@@ -193,7 +193,7 @@
   <div class="body s4">
     <ol class="stages">
       <li class="own"><i>1</i><p><b>part_sdf/</b><span>128³ SDF tree</span></p></li>
-      <li class="fork"><i>2</i><p><b>care_mask</b><span>+57/−2 fork</span></p></li>
+      <li class="own"><i>2</i><p><b>don't-care mask</b><span>other parts ignored</span></p></li>
       <li class="own"><i>3</i><p><b>sh_fitting/</b><span>100% original</span></p></li>
     </ol>
     <div class="vp" data-vp="pipeline"><canvas aria-label="The dog mesh shows its parts, the parts move apart, then SH primitives take their place and join"></canvas></div>
@@ -233,7 +233,7 @@
 </section>
 
 <section class="slide" data-id="7" data-part="2" data-time="50" data-steps="2">
-  <header><h1>Cut-face don't-care masks</h1><span class="tag">care_mask.py</span></header>
+  <header><h1>Cut-face don't-care masks</h1><span class="tag">targets.py</span></header>
   <div class="body s6">
     <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: the neighbour interior and the cut face are don't-care; the seam gap closes"></video>
     <div class="side">
@@ -247,7 +247,6 @@
           <li><span class="tag">surf</span> T&lt;−τ</li>
         </ul>
         <p class="bug" data-step="2"><b>v1</b> R&gt;−τ<br>18% hollow</p>
-        <p class="diff" data-step="2"><b>+57/−2</b> 3 files</p>
       </div>
     </div>
   </div>
@@ -388,11 +387,6 @@
         <h2>Upstream</h2>
         <p><span class="tag">PartField/</span></p>
         <p><span class="tag">superfit/</span> eval, sampling</p>
-      </article>
-      <article class="fork">
-        <h2>Fork <small>+57/−2</small></h2>
-        <p><span class="tag">superfit 0e58a63</span></p>
-        <p><span class="tag">care_mask.py</span> 4 files</p>
       </article>
       <article class="own">
         <h2>Original</h2>

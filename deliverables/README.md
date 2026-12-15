@@ -34,7 +34,7 @@ This directory holds the final presentation and report materials for the CMPT 46
 
 ## Grounding & Verification
 
-All method descriptions, module paths, and experimental metrics in this directory trace directly to the repository source and logged results (`sh_fitting/RESULTS.md`, `sh_fitting/README.md`, `part_sdf/partfield_sdf/README.md`, `tools/PARTWISE_RESFIT.md`, and `superfit` commit `0e58a63`). Unrendered figures and pending experiments are marked explicitly as `[TODO]`.
+All method descriptions, module paths, and experimental metrics in this directory trace directly to the repository source and logged results (`sh_fitting/RESULTS.md`, `sh_fitting/README.md`, `part_sdf/partfield_sdf/README.md`, `tools/PARTWISE_RESFIT.md`, and `outputs/sh_fitting/best_L4_refine_2026-12-15`). Unrendered figures and pending experiments are marked explicitly as `[TODO]`.
 
 ## Slide Deck
 
