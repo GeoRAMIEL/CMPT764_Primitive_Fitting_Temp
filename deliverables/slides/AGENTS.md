@@ -28,18 +28,20 @@ Keep both views usable offline by double-clicking their HTML files.
 
 ## Running order and timing
 
-Keep 22 slides and 68 click beats, including Step 0 on each slide.
+Keep 21 slides and 65 click beats, including Step 0 on each slide.
+Slide numbers come from the order. The `data-id` of Slides 8–13 stays `9`–`14`
+(id `8` was removed), and ids, not numbers, key `cueFrames`, `stepHooks` and the notes.
 Keep the two Apple-style openings at `0:00` each, in order `orbit`, then `title`.
 Leave the timer paused until the Part 1 index (`idx01`). Press `P` there to start exactly `10:00`.
-Number only the 14 content slides from `1/14` through `14/14`.
+Number only the 13 content slides from `1/13` through `13/13`.
 Each section index takes `0:05` within the incoming speaker's time.
 
 | Speaker | Time | Slides in order |
 | --- | --- | --- |
 | S1 | 2:15 | `idx01`, 1–4 |
 | S2 | 2:30 | `idx12`, 5–7 |
-| S3 | 2:30 | `idx23`, 8–10 |
-| S4 | 2:45 | `idx34`, 11–14 |
+| S3 | 2:30 | `idx23`, 8–9 |
+| S4 | 2:45 | `idx34`, 10–13 |
 
 End with untimed Q&A backups B1 and B2 (`b1`, `b2`).
 Keep the exact Opening 2 title `CMPT764-SH-Primitive-Fitting` and team order.
@@ -72,7 +74,7 @@ Start every story animation, Manim video, and state or degree morph paused at St
 Never autoplay on entry. Each click plays one segment and holds the next cue frame.
 Back seeks to the previous cue and pauses there. Keep `cueFrames` in `app.js` in sync.
 The four Manim videos have 17 segments at 30 frames per second across
-Slide 7 (2), Slide 9 (4), Slide 10 (6), and Slide 13 (5).
+Slide 7 (2), Slide 8 (4), Slide 9 (6), and Slide 12 (5) (ids `7`, `9`, `10`, `13`).
 
 Allow only these two continuous ambient loops without a click.
 
@@ -106,9 +108,9 @@ Every 3D viewport must work on WebGPU, then fall back to WebGL2 and Canvas2D.
   and `?renderer=canvas2d` with zero console errors, page errors, or failed requests.
 - Check all steps for the four colors, Inter, fewer than 100 visible words, and exact
   `1280x720` fit with no overflow. Test Fullscreen and `F` without advancing.
-- Verify 22 slides, exactly `10:00`, and all four speaker times. Check all 17 segments
+- Verify 21 slides, exactly `10:00`, and all four speaker times. Check all 17 segments
   forward and back. Confirm zero videos play at Step 0.
-- Check all 68 beats against slide steps in both directions and in both notes views.
+- Check all 65 beats against slide steps in both directions and in both notes views.
   Require zero matches for `\d+\.\d{3,}` in spoken lines.
 - Capture and visually inspect PNGs of changed slides at each affected step.
 - Remove temporary files. Check `git status --short` for a clean tree apart from intended edits.

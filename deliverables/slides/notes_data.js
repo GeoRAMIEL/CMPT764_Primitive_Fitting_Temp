@@ -8,11 +8,12 @@
 //   - the first line of every beat with step > 0 starts with "(click)": press the key, then say the line;
 //   - cue: what the click shows on the audience screen.
 // Timing: 10:00 for 4 speakers (2:15, 2:30, 2:30, 2:45). durationSec is the plan per slide:
-//   5 + 40 + 25 + 20 + 45 | 5 + 45 + 50 + 50 | 5 + 45 + 50 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
+//   5 + 40 + 25 + 20 + 45 | 5 + 45 + 50 + 50 | 5 + 70 + 75 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
 // Parts: 1 = Slides 1-4 (problem, our primitive), 2 = Slides 5-7 (pipeline, part SDFs, masks),
-//        3 = Slides 8-10 (fixed-cut lesson, fitting, split), 4 = Slides 11-14 (results, limits).
+//        3 = ids 9-10 (fitting, split), 4 = ids 11-14 (results, limits).
+// Slide ids are stable; the displayed numbers (1/13 ... 13/13) come from the order, so id 9 is Slide 8.
 
-window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '2', '3', '4', 'idx12', '5', '6', '7', 'idx23', '8', '9', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
+window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '2', '3', '4', 'idx12', '5', '6', '7', 'idx23', '9', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
 
 window.SPEAKER_SPLITS = [
   { speaker: 'Speaker 1', seconds: 135 },
@@ -214,14 +215,14 @@ window.SLIDE_NOTES = {
         '(click) A one-voxel margin closes that gap.',
         'The old bug left hollow pockets on 18 percent of the sofa surface.',
         'The mask changes three SuperFit files and leaves the original behaviour intact when switched off.',
-        'Speaker 3 will test the mask in ResFit.',
+        'Speaker 3 will show how we fit our SH primitives with it.',
       ] },
     ],
   },
 
   'idx23': {
     label: 'Index 2 → 3',
-    title: 'Part 3: Fixed-cut lesson, fitting, and adaptive split',
+    title: 'Part 3: Fitting and adaptive split',
     speaker: 'Speaker 3',
     durationSec: 5,
     beats: [
@@ -234,32 +235,11 @@ window.SLIDE_NOTES = {
     ],
   },
 
-  '8': {
-    label: 'Slide 8',
-    title: 'Masks win, fixed cuts bloat',
-    speaker: 'Speaker 3',
-    durationSec: 45,
-    beats: [
-      { step: 0, cue: 'Compare whole, plain and masked fits', lines: [
-        'First we tested the mask inside ResFit on fixed cuts of 4 and 8 parts.',
-        'The mask beats plain fitting in 10 out of 10 runs, and the seam gap drops from 3 to 15 percent down to at most 1.6 percent.',
-        'Against whole-shape ResFit it also raises IoU, for example from about 0.93 to about 0.96 on the hand.',
-      ] },
-      { step: 1, click: true, cue: 'Reveal primitive counts and cost', lines: [
-        '(click) But fixed cuts are expensive: the primitive count grows 2 to 4 times, from 16 to 49 on the dog and from 19 to 55 on the pot, and the runtime on the dog doubles.',
-      ] },
-      { step: 2, click: true, cue: 'Introduce the adaptive split', lines: [
-        '(click) So the mask is essential, but a fixed cut wastes primitives.',
-        'Next, the fit itself decides where to cut, with our SH primitive in every part.',
-      ] },
-    ],
-  },
-
   '9': {
-    label: 'Slide 9',
+    label: 'Slide 8',
     title: 'PCA init, masked loss, degree schedule',
     speaker: 'Speaker 3',
-    durationSec: 50,
+    durationSec: 70,
     beats: [
       { step: 0, cue: 'Masked target · empty degree schedule', lines: [
         'We fit all parts in one GPU batch, each against its own masked target.',
@@ -285,10 +265,10 @@ window.SLIDE_NOTES = {
   },
 
   '10': {
-    label: 'Slide 10',
+    label: 'Slide 9',
     title: 'Adaptive tree split, joint refinement',
     speaker: 'Speaker 3',
-    durationSec: 50,
+    durationSec: 75,
     beats: [
       { step: 0, cue: 'One primitive at the root', lines: [
         'We start with one primitive and let the fit tell us where to cut.',
@@ -332,7 +312,7 @@ window.SLIDE_NOTES = {
   },
 
   '11': {
-    label: 'Slide 11',
+    label: 'Slide 10',
     title: '5-shape benchmark',
     speaker: 'Speaker 4',
     durationSec: 45,
@@ -352,7 +332,7 @@ window.SLIDE_NOTES = {
   },
 
   '12': {
-    label: 'Slide 12',
+    label: 'Slide 11',
     title: 'All 5 shapes: original vs. reconstructed',
     speaker: 'Speaker 4',
     durationSec: 40,
@@ -374,7 +354,7 @@ window.SLIDE_NOTES = {
   },
 
   '13': {
-    label: 'Slide 13',
+    label: 'Slide 12',
     title: 'Ablations: what drives accuracy?',
     speaker: 'Speaker 4',
     durationSec: 35,
@@ -402,7 +382,7 @@ window.SLIDE_NOTES = {
   },
 
   '14': {
-    label: 'Slide 14',
+    label: 'Slide 13',
     title: 'Limits, unseen shapes, close',
     speaker: 'Speaker 4',
     durationSec: 40,

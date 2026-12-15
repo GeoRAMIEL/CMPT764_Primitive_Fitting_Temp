@@ -1,5 +1,5 @@
 // app.js: slide and click-step navigation, Presenter View sync, notes drawer, speaker timer,
-// footer progress strip, videos, the Slide 8 chart, the Slide 11 table, and the 3D scenes.
+// footer progress strip, videos, the Slide 11 table, and the 3D scenes.
 // Colours come from styles.css classes only; no colour value is written here.
 
 (() => {
@@ -238,7 +238,7 @@ window.addEventListener('keydown', (event) => {
     b: () => go(slideIndex('b1')),
     1: () => go(slideIndex('1')),
     2: () => go(slideIndex('5')),
-    3: () => go(slideIndex('8')),
+    3: () => go(slideIndex('9')),
     4: () => go(slideIndex('11')),
   };
   if (!actions[key]) return;
@@ -497,59 +497,6 @@ document.addEventListener('click', (event) => {
   const modal = event.target.closest('.modal');
   if (modal) modal.hidden = true;
 });
-
-/* ------------------------------------------------------------ slide 8 chart (tools/PARTWISE_RESFIT.md) */
-
-const PARTWISE = [
-  // shape, IoU@128 and #prims for: whole-shape ResFit, K=8 plain, K=8 don't-care
-  { shape: 'dog', iou: [0.9500, 0.9564, 0.9623], prims: [16, 70, 49] },
-  { shape: 'hand', iou: [0.9301, 0.9369, 0.9554], prims: [12, 56, 46] },
-  { shape: 'pot', iou: [0.9634, 0.9557, 0.9642], prims: [19, 68, 55] },
-];
-
-function buildPartwiseChart(svg) {
-  const NS = 'http://www.w3.org/2000/svg';
-  const add = (parent, tag, attrs, text) => {
-    const el = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    if (text !== undefined) el.textContent = text;
-    parent.append(el);
-    return el;
-  };
-  const runs = ['whole', 'plain', 'care'];
-  const base = 372, top = 92, barWidth = 34, gap = 38, groupStep = 120;
-  const panels = [
-    // labelled: the runs whose value is printed on the bar
-    { x: 44, title: 'IoU@128', key: 'iou', min: 0.92, max: 0.99, label: (v) => v.toFixed(3).slice(1), ticks: [0.92, 0.95, 0.98], labelled: [2] },
-    { x: 436, title: '#prims', key: 'prims', min: 0, max: 72, label: String, ticks: [], labelled: [0, 2], step: 1 },
-  ];
-  for (const panel of panels) {
-    let order = 0;
-    const group = add(svg, 'g', panel.step ? { 'data-step': panel.step } : {});
-    add(group, 'text', { class: 'title', x: panel.x - 30, y: 62 }, panel.title);
-    const y = (v) => base - ((v - panel.min) / (panel.max - panel.min)) * (base - top);
-    for (const tick of panel.ticks) {
-      add(group, 'path', { class: 'grid', d: `M${panel.x - 6} ${y(tick)}H${panel.x + 352}` });
-      add(group, 'text', { class: 'tick', x: panel.x - 10, y: y(tick) + 4 }, tick.toFixed(2).slice(1));
-    }
-    PARTWISE.forEach((row, g) => {
-      const gx = panel.x + 4 + g * groupStep;
-      row[panel.key].forEach((value, r) => {
-        const h = Math.max(base - y(value), 2);
-        const bar = add(group, 'rect', { class: `bar ${runs[r]}`, x: gx + r * gap, y: base - h, width: barWidth, height: h, rx: 3 });
-        bar.style.setProperty('--i', order++);
-        if (panel.labelled.includes(r)) add(group, 'text', { class: `val ${runs[r]}`, x: gx + r * gap + barWidth / 2, y: base - h - 7 }, panel.label(value));
-      });
-      add(group, 'text', { class: 'shape', x: gx + gap + barWidth / 2, y: base + 28 }, row.shape);
-    });
-    add(group, 'path', { class: 'axis', d: `M${panel.x - 6} ${base}H${panel.x + 352}` });
-  }
-  [['whole', 'whole'], ['plain', 'K8 plain'], ['care', "K8 don't-care"]].forEach(([cls, label], i) => {
-    const x = 250 + i * 150;
-    add(svg, 'rect', { class: cls, x, y: 428, width: 16, height: 16, rx: 3 });
-    add(svg, 'text', { class: 'key', x: x + 24, y: 441 }, label);
-  });
-}
 
 /* ------------------------------------------------------------ slide 11 table (best_L4_refine_2026-12-15 + RESULTS.md) */
 
@@ -1372,7 +1319,6 @@ async function buildScenes() {
 /* ------------------------------------------------------------ start */
 
 slides.forEach(buildProgress);
-buildPartwiseChart(document.getElementById('partwiseChart'));
 // Slide 11: a click step and the header buttons select the same two views of the table.
 stepHooks['11'] = (s) => {
   selectSeg('bench', BENCH_VIEWS[s]);
@@ -1386,7 +1332,7 @@ segHandlers.bench = (value) => {
 fit();
 window.addEventListener('resize', fit);
 
-// Address: index.html#8 opens Slide 8; index.html#8.2 opens it at click step 2.
+// Address: index.html#9 opens the slide with data-id 9; index.html#9.2 opens it at click step 2.
 const [hashId, hashStep] = location.hash.slice(1).split('.');
 index = Math.max(slideIndex(hashId), 0);
 step = Math.min(Math.max(Number(hashStep) || 0, 0), maxStepOf(slides[index]));
