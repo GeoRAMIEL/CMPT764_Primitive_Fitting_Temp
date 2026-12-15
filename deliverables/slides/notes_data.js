@@ -148,7 +148,7 @@ window.SLIDE_NOTES = {
 
   '5': {
     label: 'Slide 5',
-    title: 'One pipeline, two stages',
+    title: '2 Main Stages of Our Method',
     speaker: 'Speaker 2',
     durationSec: 45,
     beats: [
@@ -163,7 +163,7 @@ window.SLIDE_NOTES = {
         '(click) Every node is a closed solid, so each part can be fitted on its own.',
       ] },
       { step: 3, click: true, cue: 'Stage 2 · join the SH primitives and show the result', lines: [
-        '(click) Stage two, sh_fitting, fits one SH primitive per part, splits parts where the fit is poor, and refines all primitives together.',
+        '(click) Stage two, our fitting algorithm, fits one SH primitive per part, splits parts where the fit is poor, and refines all primitives together in the end.',
         'On the dog it reaches about 0.97 IoU in 126 seconds, against about 0.95 in 265 seconds for ResFit.',
       ] },
     ],
