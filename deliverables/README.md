@@ -98,7 +98,7 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 | Index 1 → 2 | 1 | Dog wireframe and fixed section highlight |
 | 5 | 4 | Mesh → labelled parts → separate parts → joined fit |
 | 6 | 6 | Mesh → surface labels → seeds → one geodesic fill → node 29 → exploded parts |
-| 7 | 3 | Mask zones → version 1 gap → closed gap |
+| 7 | 3 | Labels 1 / 0 / −1 → gap if −1 were 0 → free overhang, same labels for IoU |
 | Index 2 → 3 | 2 | Only the left viewport loops automatically. Over 8 seconds the ellipsoid fits a bent target, splits into two SH primitives and resets. Reduced motion holds the split. The two presenter beats stay manual. |
 | 8 (`9`) | 5 | Masked target → affine → degree 2 → degree 3 → degree 4 and tip |
 | 9 (`10`) | 7 | Root → tree split → missed tail → tail recovered → plane → undo weak split → joint refinement |

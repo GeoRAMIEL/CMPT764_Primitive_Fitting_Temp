@@ -148,22 +148,22 @@ window.SLIDE_NOTES = {
 
   '5': {
     label: 'Slide 5',
-    title: 'One pipeline, three stages',
+    title: 'One pipeline, two stages',
     speaker: 'Speaker 2',
     durationSec: 45,
     beats: [
-      { step: 0, cue: 'Raw mesh and three stages', lines: [
-        'Our pipeline has three stages, all our own code.',
+      { step: 0, cue: 'Raw mesh and two stages', lines: [
+        'Our pipeline has two stages, both our own code.',
       ] },
-      { step: 1, click: true, cue: 'Orbit the labelled mesh', lines: [
-        '(click) Stage one, part_sdf, is ours and wraps the unmodified PartField.',
+      { step: 1, click: true, cue: 'Stage 1 · orbit the labelled mesh', lines: [
+        '(click) Stage one, part_sdf, runs the unmodified PartField on the mesh.',
         'It builds a dense 128 cubed signed distance field and a 39-node part tree, with one volume SDF per node.',
       ] },
-      { step: 2, click: true, cue: 'Separate the parts', lines: [
-        '(click) Stage two is the don’t-care mask: each part ignores the samples inside its neighbours, so primitives can overlap across the cuts.',
+      { step: 2, click: true, cue: 'Stage 1 · separate the parts', lines: [
+        '(click) Every node is a closed solid, so each part can be fitted on its own.',
       ] },
-      { step: 3, click: true, cue: 'Join the SH primitives and show the result', lines: [
-        '(click) Stage three, sh_fitting, is fully ours: one low-degree SH primitive per part, adaptive splits, and a joint refinement.',
+      { step: 3, click: true, cue: 'Stage 2 · join the SH primitives and show the result', lines: [
+        '(click) Stage two, sh_fitting, fits one SH primitive per part, splits parts where the fit is poor, and refines all primitives together.',
         'On the dog it reaches about 0.97 IoU in 126 seconds, against about 0.95 in 265 seconds for ResFit.',
       ] },
     ],
@@ -198,23 +198,23 @@ window.SLIDE_NOTES = {
 
   '7': {
     label: 'Slide 7',
-    title: "Cut-face don't-care masks",
+    title: 'Three labels per part',
     speaker: 'Speaker 2',
     durationSec: 50,
     beats: [
-      { step: 0, cue: 'Three mask zones beside the slice of dog node 29', lines: [
-        'The final shape is the union of all parts.',
-        'A part can extend into its neighbour because only the outer surface constrains it.',
-        'The slice on the right shows the cut face of dog node 29.',
+      { step: 0, cue: 'Labels 1, 0 and −1 beside the slice of dog node 29', lines: [
+        'Each part is fitted against its own labels on the sample points.',
+        'Points in the part are 1, points outside the whole shape are 0, and points in any other part are minus 1.',
+        'The slice on the right shows dog node 29, with its cut face in pink.',
       ] },
-      { step: 1, click: true, cue: 'Version 1 leaves a gap at the cut · mask rules', lines: [
-        '(click) The first mask left a thin gap along the cut.',
-        'We need to ignore occupancy samples inside the neighbour and surface samples on the cut face.',
+      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut · loss terms', lines: [
+        '(click) If the other part counted as 0, the primitive would have to stop short of the cut and leave a gap.',
+        'So the occupancy losses skip minus 1, and the surface loss uses only the outer surface of the part.',
       ] },
-      { step: 2, click: true, cue: 'Overhang closes the gap · bug and code changes', lines: [
-        '(click) A one-voxel margin closes that gap.',
-        'The old bug left hollow pockets on 18 percent of the sofa surface.',
-        'Speaker 3 will show how we fit our SH primitives with it.',
+      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap · same labels for IoU', lines: [
+        '(click) Now the primitive can overhang into its neighbour for free, and the union has no seam.',
+        'The part IoU that decides a split uses the same labels.',
+        'Speaker 3 will show how we fit and split the SH primitives.',
       ] },
     ],
   },

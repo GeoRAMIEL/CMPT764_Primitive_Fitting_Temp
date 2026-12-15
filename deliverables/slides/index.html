@@ -189,12 +189,11 @@
 <!-- ============================== PART 2 · Speaker 2 · 2:30 ============================== -->
 
 <section class="slide" data-id="5" data-part="2" data-time="45" data-steps="3">
-  <header><h1>One pipeline, three stages</h1></header>
+  <header><h1>One pipeline, two stages</h1></header>
   <div class="body s4">
     <ol class="stages">
-      <li class="own"><i>1</i><p><b>part_sdf/</b><span>128³ SDF tree</span></p></li>
-      <li class="own"><i>2</i><p><b>don't-care mask</b><span>other parts ignored</span></p></li>
-      <li class="own"><i>3</i><p><b>sh_fitting/</b><span>100% original</span></p></li>
+      <li class="own"><i>1</i><p><b>part_sdf/</b><span>part tree, one SDF per part</span></p></li>
+      <li class="own"><i>2</i><p><b>sh_fitting/</b><span>fit, split, refine</span></p></li>
     </ol>
     <div class="vp" data-vp="pipeline"><canvas aria-label="The dog mesh shows its parts, the parts move apart, then SH primitives take their place and join"></canvas></div>
     <p class="result" data-step="3"><b>0.9658</b> IoU<i></i><b>126 s</b></p>
@@ -233,9 +232,9 @@
 </section>
 
 <section class="slide" data-id="7" data-part="2" data-time="50" data-steps="2">
-  <header><h1>Cut-face don't-care masks</h1><span class="tag">targets.py</span></header>
+  <header><h1>Three labels per part</h1><span class="tag">targets.py</span><span class="tag">fit.py</span></header>
   <div class="body s6">
-    <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: the neighbour interior and the cut face are don't-care; the seam gap closes"></video>
+    <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: labels 1 in part k, 0 outside the shape, minus 1 in another part; ignoring minus 1 lets the primitive overhang the cut instead of leaving a gap"></video>
     <div class="side">
       <figure class="crop">
         <div class="crop-win"><img src="./assets/mesh-to-part-sdfs-dog.jpg" alt="Real SDF slice of dog node 29 with the cut face marked as don't care"></div>
@@ -243,10 +242,10 @@
       </figure>
       <div class="col">
         <ul class="rules" data-step="1">
-          <li><span class="tag">occ</span> T&lt;−τ &amp; R&gt;0</li>
-          <li><span class="tag">surf</span> T&lt;−τ</li>
+          <li><span class="tag">occ</span> labels 1 and 0 only</li>
+          <li><span class="tag">surf</span> outer surface of part k</li>
+          <li data-step="2"><span class="tag">IoU</span> same labels, split test</li>
         </ul>
-        <p class="bug" data-step="2"><b>v1</b> R&gt;−τ<br>18% hollow</p>
       </div>
     </div>
   </div>

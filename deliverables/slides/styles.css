@@ -335,11 +335,11 @@ video.hero {
 .stages p { display: flex; flex-direction: column; gap: 4px; }
 .stages b { font-size: 27px; letter-spacing: -0.02em; }
 .stages span { font-size: 17px; color: rgba(24, 28, 36, 0.7); }
-/* From the first click on, only the stage of the current step is at full strength. */
+/* From the first click on, only the current stage is at full strength: steps 1-2 part_sdf, step 3 sh_fitting. */
 .slide:not([data-cur="0"]) .stages li { opacity: 0.4; }
 .slide[data-cur="1"] .stages li:nth-child(1),
-.slide[data-cur="2"] .stages li:nth-child(2),
-.slide[data-cur="3"] .stages li:nth-child(3) { opacity: 1; transform: translateX(10px) scale(1.04); box-shadow: 0 14px 34px rgba(24, 28, 36, 0.14); }
+.slide[data-cur="2"] .stages li:nth-child(1),
+.slide[data-cur="3"] .stages li:nth-child(2) { opacity: 1; transform: translateX(10px) scale(1.04); box-shadow: 0 14px 34px rgba(24, 28, 36, 0.14); }
 .s4 > .result { position: absolute; left: 6px; bottom: 16px; }
 
 /* ------------------------------------------------------------ section index */
@@ -403,7 +403,6 @@ video.hero {
 .s6 .col { gap: 16px; }
 .rules { display: flex; flex-direction: column; gap: 12px; font-size: 16px; font-weight: 600; }
 .rules .tag { margin-right: 4px; background: var(--c-blue); color: var(--c-bg); }
-.bug { padding: 10px 12px; border-left-width: 4px; border-color: var(--c-red); border-radius: 4px 10px 10px 4px; background: rgba(178, 24, 43, 0.06); font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--c-red); }
 
 
 /* ------------------------------------------------------------ slides 9, 10, 13 (animation + cards) */
