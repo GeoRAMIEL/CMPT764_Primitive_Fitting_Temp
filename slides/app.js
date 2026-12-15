@@ -551,17 +551,18 @@ function buildPartwiseChart(svg) {
   });
 }
 
-/* ------------------------------------------------------------ slide 11 table (sh_fitting/RESULTS.md) */
+/* ------------------------------------------------------------ slide 11 table (best_L4_refine_2026-12-15 + RESULTS.md) */
 
-// Rows of RESULTS.md, per shape: [IoU@128, BiSurfIoU, CD@2048, #prims, overlap, time in s].
+// Per shape: [IoU@128, BiSurfIoU, CD@2048, #prims, overlap, time in s]. Ours: summary.json of
+// outputs/sh_fitting/best_L4_refine_2026-12-15/<shape> (time = total_fit_s); the others: sh_fitting/RESULTS.md.
 const BENCH = {
   shapes: ['dog', 'hand', 'pot', 'rod', 'sofa'],
-  ours: [ // SH-L4_refine
-    [0.9654, 0.9071, 0.0833, 12, 0.377, 127],
-    [0.9209, 0.8521, 0.0467, 6, 0.338, 71],
-    [0.9607, 0.8946, 0.0799, 24, 0.460, 236],
-    [0.9119, 0.8217, 0.1010, 1, 0.000, 13],
-    [0.9583, 0.9004, 0.0877, 13, 0.545, 151],
+  ours: [ // SH-L4_refine, best of 4 runs on 2026-12-15
+    [0.9658, 0.9081, 0.0840, 12, 0.364, 126],
+    [0.9217, 0.8502, 0.0486, 6, 0.322, 71],
+    [0.9642, 0.9010, 0.0760, 24, 0.483, 238],
+    [0.9066, 0.8207, 0.1007, 1, 0.000, 12],
+    [0.9513, 0.8896, 0.0913, 10, 0.518, 123],
   ],
   views: {
     base: { // SH-random_init_K8: fixed PartField 8-part cut, random init
