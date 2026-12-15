@@ -6,10 +6,10 @@ This directory holds the final presentation and report materials for the CMPT 46
 
 - `slides/` — Presentation draft, the HTML slide deck, and slide-ready figures.
   - `slide-draft.md`: Grounded page-by-page 10-minute (4-speaker) slide outline, timing table, backup Q&A slides, and pre-talk asset checklist.
-  - HTML deck (21 slides, including 2 untimed opening slides followed by the 19 in `slide-draft.md`: 14 content slides, 3 section index reminders, 2 backup Q&A slides):
-    - `index.html`: All 21 slides. Slide ids: `orbit`, `title`, `1`–`14`, `idx12`, `idx23`, `idx34` (section index reminders), `b1`, `b2`.
+  - HTML deck (22 slides and 68 beats, including 2 untimed openings, 4 five-second section indexes, 14 content slides and 2 untimed Q&A backups):
+    - `index.html`: The running order is `orbit`, `title`, `idx01`, 1–4, `idx12`, 5–7, `idx23`, 8–10, `idx34`, 11–14, `b1`, `b2`.
     - `presenter.html`: Presenter View, a second window for the speaker (key `S`). It also opens alone by double-click.
-    - `notes_data.js`: Classic script; speaker notes of all 21 slides as `window.SLIDE_NOTES`, one sentence per line, grouped by click step. Timed for 10:00 (2:15, 2:30, 2:30, 2:45). Slide order: Part 1 Problem (Slides 1–4, planned at 45, 25, 20 and 45 seconds), Part 2 Part SDFs (Slides 5–7), Part 3 Fitting (Slides 8–10), Part 4 Results (Slides 11–14). Slide 13 has `0:35`, so that the total is exactly 600 s.
+    - `notes_data.js` groups the speaker notes for all 22 slides by click step in `window.SLIDE_NOTES`. Each line holds one sentence. The four speakers have 2:15, 2:30, 2:30 and 2:45, including their five-second indexes. Speaker 1 spends 5 seconds on `idx01`, then 40, 25, 20 and 45 seconds on Slides 1–4.
     - `styles.css`: Layout and the four deck colours (`#FFFFFF`, `#181C24`, `#2166AC`, `#B2182B`); one font stack.
     - `app.js`: Classic script (no `import`, no `fetch`). Navigation, click steps, footer progress strip, speaker timer, link to the Presenter View, notes drawer, video control, Slide 8 chart, Slide 11 table (two views), 3D scenes.
     - `webgpu_engine.js`: Classic script; exposes `window.Slide3D`. Live 3D viewports. WebGPU (WGSL) first; WebGL2, then Canvas 2D, only when WebGPU is not available. Both shader sets have the same look: floor grid with contact shadow, three-point light with rim light and highlight, wireframe overlay, and parts that move apart and join again. The spherical-harmonic (SH) basis `Y_lm`, degrees 2..4, is evaluated in the vertex shader. A viewport can also draw a grid of scenes (`setGrid`) in one canvas with one camera for all cells; Slide 12 uses a 5 × 2 grid. On a software WebGL2 renderer (no GPU) the engine does not use multisampling, so the views stay at 60 frames per second.
@@ -38,7 +38,7 @@ All method descriptions, module paths, and experimental metrics in this director
 
 ## Slide Deck
 
-**Double-click `deliverables/slides/index.html`.** The deck opens from the file (`file://`) in Chrome or Edge, with no server and no network. The 3D views, the videos, the figures, the click steps, and the Presenter View all work. The 3D views use WebGPU when the browser gives a GPU adapter, and WebGL2 when it does not.
+**Double-click `deliverables/slides/index.html`.** The deck opens from the file (`file://`) in Chrome or Edge, with no server and no network. The 3D views, the videos, the figures, the click steps, and the Presenter View all work. The 3D views try WebGPU, then WebGL2, then Canvas2D.
 
 Optional local server (the address `127.0.0.1` is a secure context, which some browsers need for WebGPU):
 
@@ -58,7 +58,7 @@ Most slides show their content in steps. One key press shows the next step; afte
 | `←` / `PageUp` | Previous click step, then previous slide (at its last step) |
 | `Shift` + `→` / `←` | Next / previous slide, all steps skipped |
 | `Home` / `End` | First slide / Slide 14 (press `End` again for Backup B2) |
-| `1`–`4` | First slide of Part 1–4 |
+| `1`–`4` | First content slide of Part 1–4 |
 | `B` | Backup B1 |
 | `S` | Open the Presenter View in a second window (also: the `Presenter` button, top left) |
 | `N` | Show or hide the notes drawer (rehearsal on one screen; hidden by default) |
@@ -71,7 +71,7 @@ Drag a 3D viewport to turn the shape. Videos open paused on the first diagram. E
 
 ### Presenter View
 
-The five models share a continuous orbit across `#orbit` and `#title`. Next lowers the camera from 64° to 8° in 1.15 seconds. Back reverses the move. Both are planned at `0:00`. Leave the manual timer paused through the opening and press `P` on Slide 1 to start the full `10:00`.
+The five models share a continuous orbit across `#orbit` and `#title`. Next lowers the camera from 64° to 8° in 1.15 seconds. Back reverses the move. Both are planned at `0:00`. Leave the manual timer paused through the opening and press `P` on the Part 1 index (`idx01`) to start the full `10:00`.
 
 Press `S` on the deck. Put the deck window on the projector and the Presenter View on your own screen. The two windows stay in step in both directions (`window.postMessage`, which works from `file://`; with `serve.py`, a Presenter View in another tab links by `BroadcastChannel`).
 
@@ -90,6 +90,7 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 |---|---:|---|
 | Opening 1 | 1 | Five models orbit under a 64° camera |
 | Opening 2 | 1 | Camera descends to 8° over 1.15 s with `cubic-bezier(0.16, 1, 0.3, 1)`. Back reverses the move |
+| Index 1 | 1 | Highlight Problem & Primitive beside the assembled dog. Drag to turn it. |
 | 1 | 3 | Mesh and fit with a stationary arrow → separate primitives → reassemble the dog |
 | 2 | 2 | Open seam with no pulse → close seam and join the dog |
 | 3 | 4 | Quiet preview → dog and sofa → dog tail → rod and pot |
@@ -121,16 +122,19 @@ The four videos use the following frame numbers, starting at zero. Divide by 30 
 
 ### Verification
 
-Headless Chromium opened `slides/index.html` over `file://` with WebGPU (Vulkan SwiftShader), WebGL2 and Canvas2D. Each renderer passed 67 beats across 21 slides with zero console errors, page errors or failed requests. Presenter View matched every spoken line and next cue. Back and direct beat selection also worked from Presenter View.
+Headless Chromium opened `slides/index.html` over `file://` with WebGPU (Vulkan SwiftShader), WebGL2 and Canvas2D. Each renderer passed all 68 beats across 22 slides in both directions with zero console errors, page errors or failed requests.
 
-- The fullscreen button was visible across all 21 slides. The button and `F` entered and exited fullscreen without changing the beat. Simulated rejection and WebKit fallback checks passed. At 1728 × 1000 with two device pixels per CSS pixel, the stage stayed centred at 1728 × 972 and the full-stage canvas used 3456 × 1944 pixels.
-- Slide 3 advanced only on click. Back restored the previous panel state. A drag turned each panel independently. Pixel checks found geometry in all five views and the crimson tail in all three renderers.
-- The opening camera moved from 64° to 8° and back. All six mesh-to-part stages and all three modes of the 5 × 2 comparison passed.
-- All four videos stayed paused at entry. All 17 click segments played and held within 2 ms of their cues.
-- The plan totals 600 seconds. The deck uses four base colours with alpha tints and one Inter-first font stack. Every beat fit 1280 × 720 with at most 92 visible words. All 115 spoken lines use one sentence per line. No spoken value has three or more decimal places.
+- Presenter View and the notes drawer matched every spoken line and next cue. Selecting a beat in either view updated the deck. Opening 2 previews the Part 1 index, which previews Slide 1 in both linked and standalone Presenter View.
+- The opening camera moved from 64° to 8° and back. The 17 primitives on `idx01` stayed still until a drag. The eight-second fit-and-split loop on `idx23` returned to its starting shape.
+- The fullscreen button stayed visible throughout. Both the button and `F` entered and exited fullscreen without advancing the deck.
+- Slide 3 kept its three independent drag controls. All six stages on Slide 6 and all three modes of the 5 × 2 comparison on Slide 12 passed.
+- All four videos stayed paused at entry. All 17 segments played forward and stopped within 2 ms of their cues. Back returned to each previous cue and paused.
+- The plan totals 600 seconds. The deck uses four base colours with alpha tints and one Inter-first font stack. Every beat fit 1280 × 720 with at most 92 visible words. None of the 117 spoken lines contains a number with three or more decimal places.
 
 ### Previews
 
+- [Part 1 index](slides/previews/index1-problem.png)
+- [Part 1 index in Presenter View](slides/previews/index1-presenter.png)
 - [Opening with fullscreen control](slides/previews/fullscreen-btn-opening1.png)
 - [Slide 3 before the first click](slides/previews/tensions-s3-step0.png)
 - [Slide 3 after three clicks](slides/previews/tensions-s3-step3-all.png)
@@ -146,10 +150,10 @@ Earlier captures use the previous slide numbering.
 
 ### Live 3D views
 
-- Slides 1, 5 and the index slide before Part 4: the 17 fitted primitives of the `dog` in `assets/meshes/dog_sh_prims.json` (`--geometric_only --L 4 --refine --max_prims 20 --threshold 0.90 --cov_threshold 0.98`, full schedule, IoU 0.9701; see `slideFits` in `assets/renders/manifest.json`). This is not the `SH-L4_refine` run of `sh_fitting/RESULTS.md` (12 primitives, IoU 0.9654), which needs the PartField checkpoint. The numbers on Slide 5 (`0.9654 IoU`, `127 s`) and the tables on Slide 11 are from that `RESULTS.md` run.
+- Slides 1, 5, `idx01` and `idx34` use the 17 fitted primitives of the `dog` in `assets/meshes/dog_sh_prims.json` (`--geometric_only --L 4 --refine --max_prims 20 --threshold 0.90 --cov_threshold 0.98`, full schedule, IoU 0.9701; see `slideFits` in `assets/renders/manifest.json`). This is not the `SH-L4_refine` run of `sh_fitting/RESULTS.md` (12 primitives, IoU 0.9654), which needs the PartField checkpoint. The numbers on Slide 5 (`0.9654 IoU`, `127 s`) and the tables on Slide 11 are from that `RESULTS.md` run.
 - Slide 2: the same 17 `dog` primitives, apart at first and joined after one click. Blue is the surface that stays outside. Crimson is the surface that goes inside another primitive when the parts join (the internal cut faces). The split is computed in the browser from the fitted primitives; it is not a PartField cut. The figure on the right is a schematic of the seam with a plain loss and with the don't-care mask.
 - Slide 3: drag each panel independently. The dog and sofa are original meshes. Crimson marks the short tail on the dog mesh. The rod and pot use the fitted sets of 1 and 23 primitives. The comparison illustrates two budgets across shapes, without measuring error from removing the tail.
-- Slide 4 and the index slide before Part 3: the fitted `dog` primitive with the strongest degree-3 terms, with a separate click for each degree on Slide 4 and one click to reveal the fit on the index. Blue is a dent and red is a bulge against the ellipsoid.
+- Slide 4 uses the fitted `dog` primitive with the strongest degree-3 terms, with a separate click for each degree. Blue is a dent and red is a bulge against the ellipsoid.
 - Slide 5: the coloured parts of the `dog` mesh are the faces grouped by the nearest fitted primitive. They are a picture of the part idea, not PartField labels.
 - Slide 11: one table with two views, `vs. Baseline (Rand-K8)` and `vs. SOTA (ResFit)`; a click or the two buttons change the view. All numbers, and the Mean row, are from `sh_fitting/RESULTS.md`.
 - Slide 12: all five shapes in one canvas, 5 columns × 2 rows, with one camera for all 10 cells (a drag turns all of them). Row 1 is the original mesh. Row 2 is the reconstruction from the same full-schedule geometric-only fits, in three modes: `Union mesh` (`<shape>_recon`), `SH primitives` (`<shape>_sh_prims`, evaluated in the vertex shader), and `Explode 3D` (the 70 primitives of the five shapes apart). The caption under each column gives the IoU and the primitive count of that fit. From the browser console: `deck.viewports.compareAll5.setMode('union' | 'prims' | 'explode')`.

@@ -8,11 +8,11 @@
 //   - the first line of every beat with step > 0 starts with "(click)": press the key, then say the line;
 //   - cue: what the click shows on the audience screen.
 // Timing: 10:00 for 4 speakers (2:15, 2:30, 2:30, 2:45). durationSec is the plan per slide:
-//   45 + 25 + 20 + 45 | 5 + 45 + 50 + 50 | 5 + 45 + 50 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
+//   5 + 40 + 25 + 20 + 45 | 5 + 45 + 50 + 50 | 5 + 45 + 50 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
 // Parts: 1 = Slides 1-4 (problem, our primitive), 2 = Slides 5-7 (pipeline, part SDFs, masks),
 //        3 = Slides 8-10 (fixed-cut lesson, fitting, split), 4 = Slides 11-14 (results, limits).
 
-window.SLIDE_ORDER = ['orbit', 'title', '1', '2', '3', '4', 'idx12', '5', '6', '7', 'idx23', '8', '9', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
+window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '2', '3', '4', 'idx12', '5', '6', '7', 'idx23', '8', '9', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
 
 window.SPEAKER_SPLITS = [
   { speaker: 'Speaker 1', seconds: 135 },
@@ -35,11 +35,21 @@ window.SLIDE_NOTES = {
       'We will show how we fit spherical harmonic primitives to a mesh.',
     ] }],
   },
+  'idx01': {
+    label: 'Index 1',
+    title: '1 Problem & Primitive',
+    speaker: 'Speaker 1',
+    durationSec: 5,
+    beats: [{ step: 0, cue: 'Four parts with Part 1 highlighted beside the fitted dog', lines: [
+      'We’ll cover four parts.',
+      'First, let’s define the problem and our primitive.',
+    ] }],
+  },
   '1': {
     label: 'Slide 1',
     title: 'Dense mesh in, compact primitives out',
     speaker: 'Speaker 1',
-    durationSec: 45,
+    durationSec: 40,
     beats: [
       { step: 0, cue: 'Input mesh and SH fit turn together', lines: [
         'Imagine editing this dog one triangle at a time.',
@@ -447,4 +457,11 @@ window.SLIDE_NOTES = {
       ] },
     ],
   },
+};
+
+// Both views announce the roadmap and the first content title before describing visuals.
+window.slideEntryCue = (note) => {
+  if (note === window.SLIDE_NOTES.idx01) return `(click) ${note.speaker.toUpperCase()} · ${note.title}`;
+  const cue = note === window.SLIDE_NOTES['1'] ? note.title : note.beats[0].cue;
+  return `(click) ${note.label} · ${cue}`;
 };

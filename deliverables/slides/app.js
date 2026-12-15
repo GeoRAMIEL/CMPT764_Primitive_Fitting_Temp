@@ -230,7 +230,7 @@ window.addEventListener('keydown', (event) => {
     Home: () => go(0),
     End: () => go(index === lastMain() ? slides.length - 1 : lastMain()),
     o: () => setOverview(!stage.classList.contains('overview')),
-    p: () => { timerToggle(); hud.hidden = false; },
+    p: () => { hud.hidden = false; timerToggle(); },
     r: timerReset,
     t: () => { hud.hidden = !hud.hidden; updateHud(); },
     s: openPresenter,
@@ -302,7 +302,7 @@ function deckState() {
   const after = slides[index + 1] && NOTES[slides[index + 1].dataset.id];
   let nextCue = 'End of the deck';
   if (step < maxStepOf(slide)) nextCue = `(click) ${notes.beats?.[step + 1]?.cue || 'next step'}`;
-  else if (after) nextCue = `(click) ${after.label} · ${after.beats[0].cue}`;
+  else if (after) nextCue = window.slideEntryCue(after);
   return {
     type: 'cmpt764-state',
     slideIdx: index,
@@ -1193,7 +1193,10 @@ async function buildScenes() {
     ][s], snap);
   };
 
-  /* Section index slides: one turning centrepiece each. */
+  /* Section index slides. The first dog moves only on drag. */
+  const idx01 = viewport('idx01', { yaw: 2.15, pitch: 0.22, spin: 0 });
+  idx01.setScene({ items: shAssembly(prims, level.many, { wire: 0.4, wireWidth: 1.1 }), orient: UPRIGHT.dog, scale: 0.86 });
+
   const idx12 = viewport('idx12', { yaw: 0.6, pitch: 0.24, spin: 0.55 });
   idx12.setScene({ items: [clay(wireGeometry(dog), { wire: 0.55, wireWidth: 1.1 })], orient: UPRIGHT.dog, scale: 0.98 });
 

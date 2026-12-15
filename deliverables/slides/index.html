@@ -8,8 +8,8 @@
 </head>
 <body>
 <!--
-  CMPT 464/764 final presentation. 21 slides, including two untimed opening slides:
-  orbit title | 1 2 3 4 | idx12 | 5 6 7 | idx23 | 8 9 10 | idx34 | 11 12 13 14 | b1 b2
+  CMPT 464/764 final presentation. 22 slides, including two untimed opening slides:
+  orbit title | idx01 | 1 2 3 4 | idx12 | 5 6 7 | idx23 | 8 9 10 | idx34 | 11 12 13 14 | b1 b2
   Part 1 (1-4): problem, failure of global and fixed-partition fitting, our SH primitive.
   Part 2 (5-7): pipeline, part SDFs, cut-face masks. Part 3 (8-10): part-wise ResFit, fitting, split.
   Part 4 (11-14): benchmark, all 5 shapes, ablations, limits.
@@ -40,7 +40,20 @@
 
 <!-- ============================== PART 1 · Speaker 1 · 2:15 ============================== -->
 
-<section class="slide" data-id="1" data-part="1" data-time="45" data-steps="2">
+<section class="slide index" data-id="idx01" data-kind="index" data-part="1" data-time="5">
+  <div class="vp" data-vp="idx01"><canvas aria-label="Dog assembled from 17 SH primitives. Drag to rotate."></canvas></div>
+  <div class="col">
+    <p class="handoff">Speaker 1</p>
+    <ol class="toc">
+      <li class="now"><i>▶&#xFE0E;</i><span>1 Problem &amp; Primitive</span></li>
+      <li><i>2</i><span>Part SDFs &amp; Masks</span></li>
+      <li><i>3</i><span>Fitting &amp; Split</span></li>
+      <li><i>4</i><span>Results</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-id="1" data-part="1" data-time="40" data-steps="2">
   <header><h1>Dense mesh in, compact primitives out</h1><span class="tag">zero training</span></header>
   <div class="body s1">
     <figure class="io">

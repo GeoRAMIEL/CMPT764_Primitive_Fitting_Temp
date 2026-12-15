@@ -281,7 +281,7 @@ function upNext() {
   if (linked && state.nextCue) return state.nextCue;
   const at = ORDER.indexOf(state.slideId), after = NOTES[ORDER[at + 1]];
   if (state.step < maxStep(state.slideId)) return `(click) ${beatsOf(state.slideId)[state.step + 1].cue}`;
-  return after ? `(click) ${after.label} · ${after.beats[0].cue}` : 'End of the deck';
+  return after ? window.slideEntryCue(after) : 'End of the deck';
 }
 
 // Text with "(click)" at its start: the mark becomes a red badge.
@@ -390,7 +390,7 @@ function tick() {
   const late = used > ownerStart + owner.seconds; // the open slide belongs to a speaker whose time is used up
   $('speaker').textContent = `${owner.speaker} · ${clock(ownerStart)}–${clock(ownerStart + owner.seconds)}`;
   const intro = NOTES[state.slideId].speaker === 'Pre-roll';
-  if (intro) $('speaker').textContent = 'Pre-roll · Start on Slide 1';
+  if (intro) $('speaker').textContent = 'Pre-roll · Press P on Index 1';
   $('speaker').classList.toggle('late', !intro && late);
   for (const part of $('track').children) part.classList.toggle('late', late && part.classList.contains('on'));
 
