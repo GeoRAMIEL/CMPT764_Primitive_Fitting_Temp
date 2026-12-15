@@ -8,12 +8,12 @@
 //   - the first line of every beat with step > 0 starts with "(click)": press the key, then say the line;
 //   - cue: what the click shows on the audience screen.
 // Timing: 10:00 for 4 speakers (2:15, 2:30, 2:30, 2:45). durationSec is the plan per slide:
-//   5 + 40 + 25 + 20 + 45 | 5 + 45 + 50 + 50 | 5 + 70 + 75 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
-// Parts: 1 = Slides 1-4 (problem, our primitive), 2 = Slides 5-7 (pipeline, part SDFs, masks),
-//        3 = ids 9-10 (fitting, split), 4 = ids 11-14 (results, limits).
-// Slide ids are stable; the displayed numbers (1/13 ... 13/13) come from the order, so id 9 is Slide 8.
+//   5 + 40 + 25 + 20 + 45 | 5 + 70 + 75 | 5 + 50 + 45 + 50 | 5 + 45 + 40 + 35 + 40 = 135 + 150 + 150 + 165 = 600 s.
+// Parts: 1 = Slides 1-4 (problem, our primitive), 2 = ids 5-6 (pipeline, part SDFs),
+//        3 = ids 9, 7, 10 (fitting, loss mask, split), 4 = ids 11-14 (results, limits).
+// Slide ids are stable; the displayed numbers (1/13 ... 13/13) come from the order: ids 9, 7, 10 are Slides 7, 8, 9.
 
-window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '2', '3', '4', 'idx12', '5', '6', '7', 'idx23', '9', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
+window.SLIDE_ORDER = ['orbit', 'title', 'idx01', '1', '2', '3', '4', 'idx12', '5', '6', 'idx23', '9', '7', '10', 'idx34', '11', '12', '13', '14', 'b1', 'b2'];
 
 window.SPEAKER_SPLITS = [
   { speaker: 'Speaker 1', seconds: 135 },
@@ -136,12 +136,12 @@ window.SLIDE_NOTES = {
 
   'idx12': {
     label: 'Index 1 → 2',
-    title: 'Part 2: Pipeline, part SDFs, and cut-face masks',
+    title: 'Part 2: Pipeline and part SDFs',
     speaker: 'Speaker 2',
     durationSec: 5,
     beats: [
       { step: 0, cue: 'Part 2 · dog wireframe', lines: [
-        'Part one is done: next are the pipeline, the part SDFs, and the masks.',
+        'Part one is done: next are the pipeline and the part SDFs.',
       ] },
     ],
   },
@@ -150,7 +150,7 @@ window.SLIDE_NOTES = {
     label: 'Slide 5',
     title: '2 Main Stages of Our Method',
     speaker: 'Speaker 2',
-    durationSec: 45,
+    durationSec: 70,
     beats: [
       { step: 0, cue: 'Raw mesh and two stages', lines: [
         'Our pipeline has two stages, both our own code.',
@@ -173,7 +173,7 @@ window.SLIDE_NOTES = {
     label: 'Slide 6',
     title: 'Mesh → part SDFs',
     speaker: 'Speaker 2',
-    durationSec: 50,
+    durationSec: 75,
     beats: [
       { step: 0, cue: 'Input mesh', lines: [
         'We start with a watertight dog and sample its signed distance on a 128-cubed grid.',
@@ -192,29 +192,7 @@ window.SLIDE_NOTES = {
       ] },
       { step: 5, click: true, cue: 'Exploded part SDFs', lines: [
         '(click) Here are the eight closed solids, with zero partition errors across all five test shapes.',
-      ] },
-    ],
-  },
-
-  '7': {
-    label: 'Slide 7',
-    title: 'Three labels per part',
-    speaker: 'Speaker 2',
-    durationSec: 50,
-    beats: [
-      { step: 0, cue: 'Labels 1, 0 and −1 beside the slice of dog node 29', lines: [
-        'Each part is fitted against its own labels on the sample points.',
-        'Points in the part are 1, points outside the whole shape are 0, and points in any other part are minus 1.',
-        'The slice on the right shows dog node 29, with its cut face in pink.',
-      ] },
-      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut · loss terms', lines: [
-        '(click) If the other part counted as 0, crossing the cut would be penalised, so neighbouring primitives could only meet at the cut, and any mismatch would leave a gap.',
-        'So the occupancy losses skip minus 1, and the surface loss uses only the outer surface of the part.',
-      ] },
-      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap · same labels for IoU', lines: [
-        '(click) Now the primitive can overhang into its neighbour for free, so neighbouring primitives overlap across the cut instead of having to meet exactly.',
-        'The part IoU that decides a split uses the same labels.',
-        'Speaker 3 will show how we fit and split the SH primitives.',
+        'Speaker 3 will show how we fit SH primitives to these parts.',
       ] },
     ],
   },
@@ -235,10 +213,10 @@ window.SLIDE_NOTES = {
   },
 
   '9': {
-    label: 'Slide 8',
+    label: 'Slide 7',
     title: 'PCA init, masked loss, degree schedule',
     speaker: 'Speaker 3',
-    durationSec: 70,
+    durationSec: 50,
     beats: [
       { step: 0, cue: 'Masked target · empty degree schedule', lines: [
         'We fit all parts in one GPU batch, each against its own masked target.',
@@ -263,11 +241,34 @@ window.SLIDE_NOTES = {
     ],
   },
 
+  '7': {
+    label: 'Slide 8',
+    title: 'Loss mask',
+    speaker: 'Speaker 3',
+    durationSec: 45,
+    beats: [
+      { step: 0, cue: 'Labels 1, 0 and −1 beside the slice of dog node 29', lines: [
+        'Each part is fitted against its own labels on the sample points.',
+        'Points in the part are 1, points outside the whole shape are 0, and points in any other part are minus 1.',
+        'The slice on the right shows dog node 29, with its cut face in pink.',
+      ] },
+      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut · loss terms', lines: [
+        '(click) If the other part counted as 0, crossing the cut would be penalised, so neighbouring primitives could only meet at the cut, and any mismatch would leave a gap.',
+        'So the occupancy losses skip minus 1, and the surface loss uses only the outer surface of the part.',
+      ] },
+      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap · same labels for IoU', lines: [
+        '(click) Now the primitive can overhang into its neighbour for free, so neighbouring primitives overlap across the cut instead of having to meet exactly.',
+        'The part IoU that decides a split uses the same labels.',
+        'Next, the fit decides where to split.',
+      ] },
+    ],
+  },
+
   '10': {
     label: 'Slide 9',
     title: 'Adaptive tree split, joint refinement',
     speaker: 'Speaker 3',
-    durationSec: 75,
+    durationSec: 50,
     beats: [
       { step: 0, cue: 'One primitive at the root', lines: [
         'We start with one primitive and let the fit tell us where to cut.',

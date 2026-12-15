@@ -29,8 +29,9 @@ Keep both views usable offline by double-clicking their HTML files.
 ## Running order and timing
 
 Keep 21 slides and 65 click beats, including Step 0 on each slide.
-Slide numbers come from the order. The `data-id` of Slides 8–13 stays `9`–`14`
-(id `8` was removed), and ids, not numbers, key `cueFrames`, `stepHooks` and the notes.
+Slide numbers come from the order; each slide keeps its `data-id`. Slides 7, 8, 9 are ids
+`9`, `7`, `10` and Slides 10–13 are ids `11`–`14` (id `8` was removed). Ids, not numbers,
+key `cueFrames`, `stepHooks` and the notes.
 Keep the two Apple-style openings at `0:00` each, in order `orbit`, then `title`.
 Leave the timer paused until the Part 1 index (`idx01`). Press `P` there to start exactly `10:00`.
 Number only the 13 content slides from `1/13` through `13/13`.
@@ -39,8 +40,8 @@ Each section index takes `0:05` within the incoming speaker's time.
 | Speaker | Time | Slides in order |
 | --- | --- | --- |
 | S1 | 2:15 | `idx01`, 1–4 |
-| S2 | 2:30 | `idx12`, 5–7 |
-| S3 | 2:30 | `idx23`, 8–9 |
+| S2 | 2:30 | `idx12`, 5–6 |
+| S3 | 2:30 | `idx23`, 7–9 |
 | S4 | 2:45 | `idx34`, 10–13 |
 
 End with untimed Q&A backups B1 and B2 (`b1`, `b2`).
@@ -74,7 +75,7 @@ Start every story animation, Manim video, and state or degree morph paused at St
 Never autoplay on entry. Each click plays one segment and holds the next cue frame.
 Back seeks to the previous cue and pauses there. Keep `cueFrames` in `app.js` in sync.
 The four Manim videos have 17 segments at 30 frames per second across
-Slide 7 (2), Slide 8 (4), Slide 9 (6), and Slide 12 (5) (ids `7`, `9`, `10`, `13`).
+Slide 7 (4), Slide 8 (2), Slide 9 (6), and Slide 12 (5) (ids `9`, `7`, `10`, `13`).
 
 Allow only these two continuous ambient loops without a click.
 

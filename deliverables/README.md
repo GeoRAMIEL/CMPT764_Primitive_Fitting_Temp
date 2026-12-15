@@ -7,7 +7,7 @@ This directory holds the final presentation and report materials for the CMPT 46
 - `slides/` — Presentation draft, the HTML slide deck, and slide-ready figures.
   - `slide-draft.md`: Grounded page-by-page 10-minute (4-speaker) slide outline, timing table, backup Q&A slides, and pre-talk asset checklist.
   - HTML deck (21 slides and 65 beats, including 2 untimed openings, 4 five-second section indexes, 13 content slides and 2 untimed Q&A backups):
-    - `index.html`: The running order is `orbit`, `title`, `idx01`, 1–4, `idx12`, 5–7, `idx23`, 8–9, `idx34`, 10–13, `b1`, `b2`. Slide numbers are counted from the order; the `data-id` of Slides 8–13 stays `9`–`14` (the part-wise ResFit slide, id `8`, was removed), so the ids in `app.js` and `notes_data.js` are unchanged.
+    - `index.html`: The running order is `orbit`, `title`, `idx01`, 1–4, `idx12`, 5–6, `idx23`, 7–9, `idx34`, 10–13, `b1`, `b2`. Slide numbers are counted from the order, while each slide keeps its `data-id`: Slides 7, 8, 9 are ids `9`, `7`, `10` (the loss-mask slide, id `7`, follows the fitting slide; the part-wise ResFit slide, id `8`, was removed), and Slides 10–13 are ids `11`–`14`. The ids in `app.js` and `notes_data.js` are unchanged.
     - `presenter.html`: Presenter View, a second window for the speaker (key `S`). It also opens alone by double-click.
     - `notes_data.js` groups the speaker notes for all 21 slides by click step in `window.SLIDE_NOTES`. Each line holds one sentence. The four speakers have 2:15, 2:30, 2:30 and 2:45, including their five-second indexes. Speaker 1 spends 5 seconds on `idx01`, then 40, 25, 20 and 45 seconds on Slides 1–4.
     - `styles.css`: Layout and the four deck colours (`#FFFFFF`, `#181C24`, `#2166AC`, `#B2182B`); one font stack.
@@ -98,9 +98,9 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 | Index 1 → 2 | 1 | Dog wireframe and fixed section highlight |
 | 5 | 4 | Mesh → labelled parts → separate parts → joined fit |
 | 6 | 6 | Mesh → surface labels → seeds → one geodesic fill → node 29 → exploded parts |
-| 7 | 3 | Labels 1 / 0 / −1 → gap if −1 were 0 → free overhang, same labels for IoU |
 | Index 2 → 3 | 2 | Only the left viewport loops automatically. Over 8 seconds the ellipsoid fits a bent target, splits into two SH primitives and resets. Reduced motion holds the split. The two presenter beats stay manual. |
-| 8 (`9`) | 5 | Masked target → affine → degree 2 → degree 3 → degree 4 and tip |
+| 7 (`9`) | 5 | Masked target → affine → degree 2 → degree 3 → degree 4 and tip |
+| 8 (`7`) | 3 | Loss mask: labels 1 / 0 / −1 → gap if −1 were 0 → free overhang, same labels for IoU |
 | 9 (`10`) | 7 | Root → tree split → missed tail → tail recovered → plane → undo weak split → joint refinement |
 | Index 3 → 4 | 2 | Assembled dog → separated primitives |
 | 10 (`11`) | 2 | Static baseline table → ResFit table |
@@ -114,8 +114,8 @@ The four videos use the following frame numbers, starting at zero. Divide by 30 
 
 | Slide | File | Frames |
 |---|---|---|
-| 7 | `cutface_dontcare.mp4` | 75, 193, 310 |
-| 8 (`9`) | `degree_schedule.mp4` | 54, 96, 147, 198, 300 |
+| 7 (`9`) | `degree_schedule.mp4` | 54, 96, 147, 198, 300 |
+| 8 (`7`) | `cutface_dontcare.mp4` | 75, 193, 310 |
 | 9 (`10`) | `adaptive_tree_split.mp4` | 46, 87, 131, 164, 210, 263, 325 |
 | 12 (`13`) | `ablation_bars.mp4` | 48, 71, 94, 160, 205, 320 |
 
