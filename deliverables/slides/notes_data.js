@@ -208,11 +208,11 @@ window.SLIDE_NOTES = {
         'The slice on the right shows dog node 29, with its cut face in pink.',
       ] },
       { step: 1, click: true, cue: 'If −1 were 0: gap at the cut · loss terms', lines: [
-        '(click) If the other part counted as 0, the primitive would have to stop short of the cut and leave a gap.',
+        '(click) If the other part counted as 0, crossing the cut would be penalised, so neighbouring primitives could only meet at the cut, and any mismatch would leave a gap.',
         'So the occupancy losses skip minus 1, and the surface loss uses only the outer surface of the part.',
       ] },
       { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap · same labels for IoU', lines: [
-        '(click) Now the primitive can overhang into its neighbour for free, and the union has no seam.',
+        '(click) Now the primitive can overhang into its neighbour for free, so neighbouring primitives overlap across the cut instead of having to meet exactly.',
         'The part IoU that decides a split uses the same labels.',
         'Speaker 3 will show how we fit and split the SH primitives.',
       ] },
