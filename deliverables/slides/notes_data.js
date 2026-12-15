@@ -114,7 +114,7 @@ window.SLIDE_NOTES = {
       { step: 4, click: true, cue: 'Parameter count and basis button', lines: [
         '(click) We skip degrees 0 and 1 because scale and translation already cover them.',
         'That leaves 9 frame numbers plus 21 shape coefficients, or 30 floats per primitive.',
-        'Speaker 2 will show how we fit these primitives to parts.',
+        'Speaker 2 will start introducing our pipeline.',
       ] },
     ],
   },
