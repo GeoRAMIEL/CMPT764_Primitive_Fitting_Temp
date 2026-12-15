@@ -501,6 +501,7 @@ document.addEventListener('click', (event) => {
 
 // Per shape: [IoU@128, BiSurfIoU, CD@2048, #prims, overlap, time in s]. Ours: summary.json of
 // outputs/sh_fitting/best_L4_refine_2026-12-15/<shape> (time = total_fit_s); the others: sh_fitting/RESULTS.md.
+// null: not logged, so the view must not list that column.
 const BENCH = {
   shapes: ['dog', 'hand', 'pot', 'rod', 'sofa'],
   ours: [ // SH-L4_refine, best of 4 runs on 2026-12-15
@@ -511,15 +512,15 @@ const BENCH = {
     [0.9513, 0.8896, 0.0913, 10, 0.518, 123],
   ],
   views: {
-    base: { // SH-random_init_K8: fixed PartField 8-part cut, random init
-      name: 'Rand-K8',
-      columns: [0, 1, 2, 3, 4],
+    base: { // random_baseline.py --budget prims: random ellipsoids fitted to the whole shape, no segmentation
+      name: 'Random ellipsoids (mean of 3 seeds)',
+      columns: [0, 1, 2, 3, 5],
       rows: [
-        [0.8969, 0.7735, 0.1420, 8, 0.478, 20],
-        [0.8963, 0.8110, 0.0530, 8, 0.451, 18],
-        [0.8745, 0.7186, 0.2433, 8, 0.416, 21],
-        [0.9734, 0.9146, 0.0319, 8, 0.754, 16],
-        [0.8017, 0.6579, 0.3241, 5, 0.509, 30],
+        [0.9037, 0.7809, 0.1332, 13, null, 23],
+        [0.8002, 0.6711, 0.2273, 6, null, 15],
+        [0.9006, 0.7598, 0.3240, 22, null, 28],
+        [0.8773, 0.8367, 0.0554, 1, null, 7],
+        [0.8808, 0.7453, 0.1150, 10, null, 35],
       ],
     },
     sota: { // whole-shape ResFit (SuperFit)

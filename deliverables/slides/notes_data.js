@@ -282,11 +282,11 @@ window.SLIDE_NOTES = {
     speaker: 'Speaker 4',
     durationSec: 45,
     beats: [
-      { step: 0, cue: 'Compare Rand-K8 and SH-L4_refine', lines: [
+      { step: 0, cue: 'Compare random ellipsoids and SH-L4_refine', lines: [
         'Here are all five course shapes, scored with three accuracy metrics: volume IoU, surface IoU, and Chamfer distance.',
-        'The baseline is a fixed 8-part cut with random init, and bold marks the winner of each pair.',
-        'On average we reach about 0.94 IoU against 0.89, and about 0.87 surface IoU against 0.78, with half the Chamfer distance.',
-        'We also win all three on 4 of 5 shapes, and the rod is the exception.',
+        'The baseline fits randomly placed ellipsoids to the whole shape, with about as many primitives as ours, and bold marks the winner of each pair.',
+        'On average we reach about 0.94 IoU against 0.87, and about 0.87 surface IoU against 0.76, with less than half the Chamfer distance.',
+        'We win all three on 4 of 5 shapes, and on the rod we win only the volume IoU.',
       ] },
       { step: 1, click: true, cue: 'Switch to ResFit and show runtime', lines: [
         '(click) On the dog we beat ResFit with about 0.97 IoU against 0.95 and about 0.91 surface IoU against 0.86.',

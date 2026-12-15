@@ -187,40 +187,40 @@ The talk has 4 numbered parts. The audience must always see which part is active
 #### Slide 11: Main 5-Shape Benchmark — Three Accuracy Metrics, Baseline & SOTA | Speaker 4 | `0:45`
 - **Purpose:** Report the complete numbers on all 5 course shapes under SuperFit's exact evaluation code, with three fitting-accuracy metrics (IoU@128, BiSurfIoU, CD@2048), first against our chosen baseline and then against the state of the art.
 - **Key points:**
-  - **Chosen baseline (`Rand-K8` = `SH-random_init_K8`):** the fixed PartField 8-part cut with random init, no adaptive split. `SH-L4_refine` beats it on the 5-shape mean of all three accuracy metrics: IoU **0.9434 vs. 0.8886** (+0.055), BiSurfIoU **0.8752 vs. 0.7751** (+0.100), CD **0.0797 vs. 0.1589** (−50%), and on all three metrics on 4/5 shapes (`dog`, `hand`, `pot`, `sofa`). Mean overlap is also lower (0.344 vs. 0.522, −34%).
-  - **Honest exception (`rod`):** the baseline's 8 strips reach 0.9734 IoU against our 0.9119 with 1 primitive and 0.000 overlap (8× fewer primitives).
+  - **Chosen baseline (random ellipsoids, `sh_fitting/random_baseline.py`):** randomly initialised ellipsoids fitted jointly to the whole shape, with no segmentation and no split, and as many of them as our run has primitives. `SH-L4_refine` beats it on the 5-shape mean of all three accuracy metrics: IoU **0.9434 vs. 0.8725** (+0.071), BiSurfIoU **0.8752 vs. 0.7588** (+0.116), CD **0.0797 vs. 0.1710** (−53%), and on all three metrics on 4/5 shapes (`dog`, `hand`, `pot`, `sofa`).
+  - **Honest exception (`rod`):** with one primitive each, we win IoU (0.9119 vs. 0.8773), but the ellipsoid wins BiSurfIoU (0.8367 vs. 0.8217) and CD (0.0554 vs. 0.1010).
   - **vs. SOTA (whole-shape ResFit, CVPR 2026 Oral):** we win `dog` (**0.9654 vs. 0.9500** IoU, **0.9071 vs. 0.8635** BiSurfIoU, **12 vs. 16** prims), use half the primitives on `hand` (**6 vs. 12**), and are **1.7×** faster on the mean (120 s vs. 201 s). ResFit keeps the better mean accuracy (IoU 0.9587 vs. 0.9434, BiSurfIoU 0.9106 vs. 0.8752, CD 0.0621 vs. 0.0797) and wins `rod` and `sofa` clearly.
   - **Fairness note:** ResFit-lessparsim matches `SH-L4_refine` on `dog` (0.9664) with fewer floats (314 vs. 360) but takes 613 s (4.8× slower).
 - **Visual / On-screen layout (done):**
-  - Header: `5-shape benchmark` and a 2-way toggle `vs. Baseline (Rand-K8)` | `vs. SOTA (ResFit)`.
+  - Header: `5-shape benchmark` and a 2-way toggle `vs. Baseline (Random ellipsoids)` | `vs. SOTA (ResFit)`.
   - One table, two rows per shape (the compared method above, `SH-L4_refine` below) plus a bold **Mean** row; values shown with 3 decimals; the better value of each pair is bold on a tint (blue when our run wins, grey when the other method wins).
   - Click steps (2 beats; the header buttons select the same views):
-    - Beat 0 `vs. Baseline (Rand-K8)`: columns `IoU↑`, `BiSurf↑`, `CD↓`, `#P`, `Ov↓`.
+    - Beat 0 `vs. Baseline (Random ellipsoids)`: columns `IoU↑`, `BiSurf↑`, `CD↓`, `#P`, `Time↓`.
     - `(click)` Beat 1 `vs. SOTA (ResFit)`: columns `IoU↑`, `BiSurf↑`, `CD↓`, `#P`, `Time↓`.
-  - Exact numbers from `sh_fitting/RESULTS.md` (2026-12-12, single seed):
+  - Exact numbers from `sh_fitting/RESULTS.md` (2026-12-12, single seed; random ellipsoids: 2026-12-15, mean of 3 seeds, overlap not logged):
 
 | Shape | Method | IoU@128 | BiSurfIoU | CD@2048 | #Prims | Overlap | Time (s) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **dog** | Rand-K8 | 0.8969 | 0.7735 | 0.1420 | 8 | 0.478 | 20 |
+| **dog** | Random ellipsoids | 0.9037 | 0.7809 | 0.1332 | 13 | – | 23 |
 | **dog** | ResFit | 0.9500 | 0.8635 | 0.0809 | 16 | 0.227 | 265 |
 | **dog** | SH-L4_refine | **0.9654** | **0.9071** | 0.0833 | 12 | 0.377 | 127 |
-| **hand** | Rand-K8 | 0.8963 | 0.8110 | 0.0530 | 8 | 0.451 | 18 |
+| **hand** | Random ellipsoids | 0.8002 | 0.6711 | 0.2273 | 6 | – | 15 |
 | **hand** | ResFit | **0.9301** | **0.8739** | **0.0452** | 12 | 0.285 | 266 |
 | **hand** | SH-L4_refine | 0.9209 | 0.8521 | 0.0467 | **6** | 0.338 | 71 |
-| **pot** | Rand-K8 | 0.8745 | 0.7186 | 0.2433 | 8 | 0.416 | 21 |
+| **pot** | Random ellipsoids | 0.9006 | 0.7598 | 0.3240 | 22 | – | 28 |
 | **pot** | ResFit | **0.9634** | **0.9023** | **0.0718** | 19 | 0.060 | 332 |
 | **pot** | SH-L4_refine | 0.9607 | 0.8946 | 0.0799 | 24 | 0.460 | 236 |
-| **rod** | Rand-K8 | **0.9734** | 0.9146 | 0.0319 | 8 | 0.754 | 16 |
-| **rod** | ResFit | 0.9705 | **0.9465** | **0.0308** | 1 | 0.000 | 49 |
+| **rod** | Random ellipsoids | 0.8773 | 0.8367 | 0.0554 | 1 | – | 7 |
+| **rod** | ResFit | **0.9705** | **0.9465** | **0.0308** | 1 | 0.000 | 49 |
 | **rod** | SH-L4_refine | 0.9119 | 0.8217 | 0.1010 | 1 | 0.000 | 13 |
-| **sofa** | Rand-K8 | 0.8017 | 0.6579 | 0.3241 | 5 | 0.509 | 30 |
+| **sofa** | Random ellipsoids | 0.8808 | 0.7453 | 0.1150 | 10 | – | 35 |
 | **sofa** | ResFit | **0.9795** | **0.9666** | **0.0820** | 9 | 0.036 | 94 |
 | **sofa** | SH-L4_refine | 0.9583 | 0.9004 | 0.0877 | 13 | 0.545 | 151 |
-| **Mean** | Rand-K8 | 0.8886 | 0.7751 | 0.1589 | 7.4 | 0.522 | 21 |
+| **Mean** | Random ellipsoids | 0.8725 | 0.7588 | 0.1710 | 10.4 | – | 22 |
 | **Mean** | ResFit | **0.9587** | **0.9106** | **0.0621** | 11.4 | 0.122 | 201 |
 | **Mean** | SH-L4_refine | 0.9434 | 0.8752 | 0.0797 | 11.2 | 0.344 | 120 |
 
-  - Mean check (sum of the five shapes ÷ 5): `Rand-K8` IoU 4.4428 → 0.8886, BiSurfIoU 3.8756 → 0.7751, CD 0.7943 → 0.1589, overlap 2.608 → 0.522. `SH-L4_refine` IoU 4.7172 → 0.9434, BiSurfIoU 4.3759 → 0.8752, CD 0.3986 → 0.0797, overlap 1.720 → 0.344, time 598 s → 120 s, prims 56 → 11.2. `ResFit` IoU 4.7935 → 0.9587, BiSurfIoU 4.5528 → 0.9106, CD 0.3107 → 0.0621, prims 57 → 11.4, time 1006 s → 201 s. The deck computes the Mean row from the per-shape rows.
+  - Mean check (sum of the five shapes ÷ 5): Random ellipsoids IoU 4.3626 → 0.8725, BiSurfIoU 3.7938 → 0.7588, CD 0.8549 → 0.1710, prims 52 → 10.4, time 108 s → 22 s. `SH-L4_refine` IoU 4.7172 → 0.9434, BiSurfIoU 4.3759 → 0.8752, CD 0.3986 → 0.0797, overlap 1.720 → 0.344, time 598 s → 120 s, prims 56 → 11.2. `ResFit` IoU 4.7935 → 0.9587, BiSurfIoU 4.5528 → 0.9106, CD 0.3107 → 0.0621, prims 57 → 11.4, time 1006 s → 201 s. The deck computes the Mean row from the per-shape rows.
 
 #### Slide 12: All 5 Shapes — Original vs. Reconstructed (Live 3D) | Speaker 4 | `0:40`
 - **Purpose:** Give clear visual evidence on all five course shapes at once: every original mesh directly above its reconstruction, in live 3D, so the audience can compare shape by shape from any angle.
