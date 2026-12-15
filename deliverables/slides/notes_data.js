@@ -114,7 +114,7 @@ window.SLIDE_NOTES = {
       { step: 4, click: true, cue: 'Parameter count and basis button', lines: [
         '(click) We skip degrees 0 and 1 because scale and translation already cover them.',
         'That leaves 9 frame numbers plus 21 shape coefficients, or 30 floats per primitive.',
-        'Speaker 2 will show how we fit these primitives to parts.',
+        'Speaker 2 will start introducing our pipeline.',
       ] },
     ],
   },
@@ -138,18 +138,18 @@ window.SLIDE_NOTES = {
     durationSec: 70,
     beats: [
       { step: 0, cue: 'Raw mesh and two stages', lines: [
-        'Our pipeline has two stages, both our own code.',
+        'Our pipeline has two stages.',
       ] },
       { step: 1, click: true, cue: 'Stage 1 · orbit the labelled mesh', lines: [
-        '(click) Stage one, part_sdf, runs the unmodified PartField on the mesh.',
-        'It builds a dense 128 cubed signed distance field and a 39-node part tree, with one volume SDF per node.',
+        '(click) Stage one, part_sdf, runs NVIDIA\'s PartField on the mesh to segment it.',
+        'It then builds a dense 128 cubed signed distance field and a part tree, with one volume SDF per node.',
       ] },
       { step: 2, click: true, cue: 'Stage 1 · separate the parts', lines: [
         '(click) Every node is a closed solid, so each part can be fitted on its own.',
       ] },
       { step: 3, click: true, cue: 'Stage 2 · join the SH primitives and show the result', lines: [
         '(click) Stage two, our fitting algorithm, fits one SH primitive per part, splits parts where the fit is poor, and refines all primitives together in the end.',
-        'On the dog it reaches about 0.97 IoU in 126 seconds, against about 0.95 in 265 seconds for ResFit.',
+        'For a glimpse of the results, on the dog shape, it reaches about 0.97 IoU.',
       ] },
     ],
   },
@@ -164,7 +164,7 @@ window.SLIDE_NOTES = {
         'We start with a watertight dog and sample its signed distance on a 128-cubed grid.',
       ] },
       { step: 1, click: true, cue: 'Surface labels', lines: [
-        '(click) We cluster PartField features into a tree and choose eight regions to label the surface.',
+        '(click) We group the faces by their PartField features into a tree of parts; here the faces are coloured by its eight-part level.',
       ] },
       { step: 2, click: true, cue: 'Seeds', lines: [
         '(click) In this slice, each coloured boundary voxel inherits the nearest face’s label, leaving the grey interior unlabelled.',
@@ -199,49 +199,29 @@ window.SLIDE_NOTES = {
 
   '9': {
     label: 'Slide 6',
-    title: 'PCA init, masked loss, degree schedule',
+    title: 'SH Primitive Optimization',
     speaker: 'Speaker 3',
     durationSec: 50,
     beats: [
-      { step: 0, cue: 'Masked target · empty degree schedule', lines: [
-        'We fit all parts in one GPU batch, each against its own masked target.',
-      ] },
-      { step: 1, click: true, cue: 'Fit the affine ellipsoid · PCA init', lines: [
-        '(click) We use principal component analysis of the inside voxels to set the initial ellipsoid.',
-        'We keep its centre inside the part.',
-      ] },
-      { step: 2, click: true, cue: 'Affine → degree 2 · masked loss', lines: [
-        '(click) Degree 2 starts to bend the contour toward the target.',
-        'The masked loss measures occupancy on the grid and near the surface, plus squared distance on the surface.',
-      ] },
-      { step: 3, click: true, cue: 'Degree 2 → 3 · 250 steps per stage', lines: [
-        '(click) At degree 3 the fit can follow the uneven outline.',
-        'Each stage gets 250 Adam steps.',
-      ] },
-      { step: 4, click: true, cue: 'Degree 3 → 4 · highlight the tip', lines: [
-        '(click) Degree 4 picks up finer details.',
-        'We keep positive samples near distant tips so the fit cannot ignore them.',
-        'Small penalties keep the surface smooth and the centre inside.',
-      ] },
+      { step: 0, cue: 'Dog: PCA init, then degree stages 1 to 4', lines: [] },
     ],
   },
 
   '7': {
     label: 'Slide 7',
-    title: 'Loss mask',
+    title: 'Optimization Loss',
     speaker: 'Speaker 3',
     durationSec: 45,
     beats: [
-      { step: 0, cue: 'Labels 1, 0 and −1 beside the slice of dog node 29', lines: [
+      { step: 0, cue: 'Labels 1, 0 and −1 · loss and regularizer terms', lines: [
         'Each part is fitted against its own labels on the sample points.',
         'Points in the part are 1, points outside the whole shape are 0, and points in any other part are minus 1.',
-        'The slice on the right shows dog node 29, with its cut face in pink.',
       ] },
-      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut · loss terms', lines: [
+      { step: 1, click: true, cue: 'If −1 were 0: gap at the cut', lines: [
         '(click) If the other part counted as 0, crossing the cut would be penalised, so neighbouring primitives could only meet at the cut, and any mismatch would leave a gap.',
         'So the occupancy losses skip minus 1, and the surface loss uses only the outer surface of the part.',
       ] },
-      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap · same labels for IoU', lines: [
+      { step: 2, click: true, cue: '−1 ignored: free overhang closes the gap', lines: [
         '(click) Now the primitive can overhang into its neighbour for free, so neighbouring primitives overlap across the cut instead of having to meet exactly.',
         'The part IoU that decides a split uses the same labels.',
         'Next, the fit decides where to split.',
@@ -251,7 +231,7 @@ window.SLIDE_NOTES = {
 
   '10': {
     label: 'Slide 8',
-    title: 'Adaptive tree split, joint refinement',
+    title: 'Adaptive Tree Split + Joint Refinement',
     speaker: 'Speaker 3',
     durationSec: 50,
     beats: [
@@ -368,7 +348,7 @@ window.SLIDE_NOTES = {
 
   '14': {
     label: 'Slide 12',
-    title: 'Limits, unseen shapes, close',
+    title: 'Limitations and Next Steps',
     speaker: 'Speaker 4',
     durationSec: 40,
     beats: [
@@ -384,9 +364,8 @@ window.SLIDE_NOTES = {
       { step: 3, click: true, cue: 'Compare both shapes · overlap and rerun limits', lines: [
         '(click) Two more limits: primitive overlap is high, and runs are not bit-reproducible, so we report the best of 4 runs per shape.',
       ] },
-      { step: 4, click: true, cue: 'Lower the camera and show the command and takeaways', lines: [
-        '(click) An unseen shape needs one command and a few minutes, with default settings.',
-        'Our takeaway: organic parts suit SH, CAD parts suit SuperFrusta, and a hybrid is the next step.',
+      { step: 4, click: true, cue: 'Lower the camera and show the next steps', lines: [
+        '(click) Next, we want a hybrid representation, an adaptive maximum SH degree per primitive, hierarchical SH modulation, an overlap penalty in the joint refinement, and a superquadric base shape.',
         'Thank you, and we welcome your questions.',
       ] },
     ],
@@ -416,7 +395,7 @@ window.SLIDE_NOTES = {
         'The sanity tests at degree 4 reach nearly perfect IoU on the sphere and ellipsoid, about 0.98 on the peanut, and about 0.89 on the cube.',
         'A U-shape is not star-shaped, so one primitive gets about 0.39, and the split brings it to about 0.86 with 8 primitives.',
         'All settings are fixed defaults and are not tuned per shape.',
-        'All runs use seed 0, but GPU runs are not bit-reproducible and reruns move the IoU by about 0.01, so smaller gaps count as ties.',
+        'All runs use seed 0, but GPU runs are not bit-reproducible and reruns move the IoU by up to about 0.008, so smaller gaps count as ties.',
         'The planned next step is a cost-aware choice between SH and SuperFrustum per part.',
       ] },
     ],

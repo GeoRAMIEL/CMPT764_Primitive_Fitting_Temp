@@ -28,7 +28,7 @@ Keep both views usable offline by double-clicking their HTML files.
 
 ## Running order and timing
 
-Keep 20 slides and 63 click beats, including Step 0 on each slide.
+Keep 20 slides and 59 click beats, including Step 0 on each slide.
 Slide numbers come from the order; each slide keeps its `data-id`. Slides 2–5 are ids
 `3`–`6`, Slides 6, 7, 8 are ids `9`, `7`, `10` and Slides 9–12 are ids `11`–`14`
 (ids `2` and `8` were removed). Ids, not numbers,
@@ -75,8 +75,8 @@ Use live 3D examples on Slide 2 (id `3`) to show why fitting is hard. Avoid bull
 Start every story animation, Manim video, and state or degree morph paused at Step 0.
 Never autoplay on entry. Each click plays one segment and holds the next cue frame.
 Back seeks to the previous cue and pauses there. Keep `cueFrames` in `app.js` in sync.
-The four Manim videos have 17 segments at 30 frames per second across
-Slide 6 (4), Slide 7 (2), Slide 8 (6), and Slide 11 (5) (ids `9`, `7`, `10`, `13`).
+The three Manim videos on slides have 13 segments at 30 frames per second across
+Slide 7 (2), Slide 8 (6), and Slide 11 (5) (ids `7`, `10`, `13`).
 
 Allow only these two continuous ambient loops without a click.
 
@@ -110,9 +110,9 @@ Every 3D viewport must work on WebGPU, then fall back to WebGL2 and Canvas2D.
   and `?renderer=canvas2d` with zero console errors, page errors, or failed requests.
 - Check all steps for the four colors, Inter, fewer than 100 visible words, and exact
   `1280x720` fit with no overflow. Test Fullscreen and `F` without advancing.
-- Verify 20 slides, exactly `10:00`, and all four speaker times. Check all 17 segments
+- Verify 20 slides, exactly `10:00`, and all four speaker times. Check all 13 segments
   forward and back. Confirm zero videos play at Step 0.
-- Check all 63 beats against slide steps in both directions and in both notes views.
+- Check all 59 beats against slide steps in both directions and in both notes views.
   Require zero matches for `\d+\.\d{3,}` in spoken lines.
 - Capture and visually inspect PNGs of changed slides at each affected step.
 - Remove temporary files. Check `git status --short` for a clean tree apart from intended edits.

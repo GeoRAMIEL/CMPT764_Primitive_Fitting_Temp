@@ -6,7 +6,7 @@ This directory holds the final presentation and report materials for the CMPT 46
 
 - `slides/` — Presentation draft, the HTML slide deck, and slide-ready figures.
   - `slide-draft.md`: Grounded page-by-page 10-minute (4-speaker) slide outline, timing table, backup Q&A slides, and pre-talk asset checklist.
-  - HTML deck (20 slides and 63 beats, including 2 untimed openings, 4 five-second section indexes, 12 content slides and 2 untimed Q&A backups):
+  - HTML deck (20 slides and 59 beats, including 2 untimed openings, 4 five-second section indexes, 12 content slides and 2 untimed Q&A backups):
     - `index.html`: The running order is `orbit`, `title`, `idx01`, 1–3, `idx12`, 4–5, `idx23`, 6–8, `idx34`, 9–12, `b1`, `b2`. Slide numbers are counted from the order, while each slide keeps its `data-id`: Slides 2–5 are ids `3`–`6`, Slides 6, 7, 8 are ids `9`, `7`, `10` (the loss-mask slide, id `7`, follows the fitting slide), and Slides 9–12 are ids `11`–`14`. Ids `2` (fitting failures) and `8` (part-wise ResFit) were removed. The ids in `app.js` and `notes_data.js` are unchanged.
     - `presenter.html`: Presenter View, a second window for the speaker (key `S`). It also opens alone by double-click.
     - `notes_data.js` groups the speaker notes for all 20 slides by click step in `window.SLIDE_NOTES`. Each line holds one sentence. The four speakers have 2:15, 2:30, 2:30 and 2:45, including their five-second indexes. Speaker 1 spends 5 seconds on `idx01`, then 55, 20 and 55 seconds on Slides 1–3.
@@ -15,11 +15,12 @@ This directory holds the final presentation and report materials for the CMPT 46
     - `webgpu_engine.js`: Classic script; exposes `window.Slide3D`. Live 3D viewports. WebGPU (WGSL) first; WebGL2, then Canvas 2D, only when WebGPU is not available. Both shader sets have the same look: floor grid with contact shadow, three-point light with rim light and highlight, wireframe overlay, and parts that move apart and join again. The spherical-harmonic (SH) basis `Y_lm`, degrees 2..4, is evaluated in the vertex shader. A viewport can also draw a grid of scenes (`setGrid`) in one canvas with one camera for all cells; Slide 12 uses a 5 × 2 grid. On a software WebGL2 renderer (no GPU) the engine does not use multisampling, so the views stay at 60 frames per second.
     - `serve.py`: Optional local server (Python 3 standard library) with Range support for the `.mp4` files.
   - `assets/`: Ready slide figures. Names are lowercase, hyphen-separated, and describe the content.
-    - `mesh-to-part-sdfs-dog.jpg`: 6-step mesh → part SDFs walk-through (`dog`, 8-part cut); Slides 6 and 7.
+    - `mesh-to-part-sdfs-dog.jpg`: 6-step mesh → part SDFs walk-through (`dog`, 8-part cut); the dog node 29 crop is on Slide 7 (id `7`).
+    - `dog_pipeline_opt.png`: one SH primitive fitted to the dog, PCA init and the four degree stages; Slide 6 (id `9`).
     - `sh-primitive-construction.jpg`: 4-step SH primitive construction; Slide 4.
     - `sh-parameters-per-primitive.png`: Parameters per primitive at `L = 4` (9 + 21 = 30); Slide 4.
     - `sh-basis-pyramid.jpg`: Real spherical harmonics `Y_lm`, degrees 0..4; Slide 4 (button) and Backup B2.
-    - `manim/`: Four animations (`.mp4` + poster `.png`); Slides 7, 9, 10, 13. Source: `manim_src/`.
+    - `manim/`: Four animations (`.mp4` + poster `.png`); three are on slides (ids `7`, `10`, `13`). `degree_schedule.mp4` is no longer used. Source: `manim_src/`.
     - `renders/`: Multi-view sheets from `tools/render_compare.py` (short-schedule fits; not on a slide since Slide 12 became a live 3D comparison) and the sanity cross-sections (Backup B2). `manifest.json` records every command.
     - `meshes/`: 15 datasets as JSON, for the live 3D viewports, all in the SuperFit frame (`[-0.9, 0.9]`): the 5 original course meshes (`dog`, `hand`, `pot`, `rod`, `sofa`), the 5 reconstructed union meshes (`<shape>_recon`, 2200 triangles each), and the 5 fitted `L = 4` SH primitive assemblies (`<shape>_sh_prims`: `primitives[{t, R, rot6d, s, c}]`, `iou`, `n_prims`, `fit`, `check`). `mesh_data.js` (1.19 MB) holds the same 15 datasets as `window.SLIDE_MESHES`, so the deck needs no `fetch`; generate it again when a `.json` file changes.
 
@@ -98,8 +99,8 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 | 4 (`5`) | 4 | Mesh → labelled parts → separate parts → joined fit |
 | 5 (`6`) | 6 | Mesh → surface labels → seeds → one geodesic fill → node 29 → exploded parts |
 | Index 2 → 3 | 2 | Only the left viewport loops automatically. Over 8 seconds the ellipsoid fits a bent target, splits into two SH primitives and resets. Reduced motion holds the split. The two presenter beats stay manual. |
-| 6 (`9`) | 5 | Masked target → affine → degree 2 → degree 3 → degree 4 and tip |
-| 7 (`7`) | 3 | Loss mask: labels 1 / 0 / −1 → gap if −1 were 0 → free overhang, same labels for IoU |
+| 6 (`9`) | 1 | Static fitting figure of the dog (`dog_pipeline_opt.png`) and three bullets |
+| 7 (`7`) | 3 | Optimization Loss: labels 1 / 0 / −1 → gap if −1 were 0 → free overhang; loss and regularizer terms stay on screen |
 | 8 (`10`) | 7 | Root → tree split → missed tail → tail recovered → plane → undo weak split → joint refinement |
 | Index 3 → 4 | 2 | Assembled dog → separated primitives |
 | 9 (`11`) | 2 | Static baseline table → ResFit table |
@@ -109,11 +110,10 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 | B1 | 1 | Static attribution and command |
 | B2 | 1 | Static basis, tests and defaults |
 
-The four videos use the following frame numbers, starting at zero. Divide by 30 for exact cue times in seconds. The first cue skips the blank leader. The last cue precedes the fade to white. Slide 11 follows the order of the charts in the video.
+The three videos on slides use the following frame numbers, starting at zero. Divide by 30 for exact cue times in seconds. The first cue skips the blank leader. The last cue precedes the fade to white. Slide 11 follows the order of the charts in the video.
 
 | Slide | File | Frames |
 |---|---|---|
-| 6 (`9`) | `degree_schedule.mp4` | 54, 96, 147, 198, 300 |
 | 7 (`7`) | `cutface_dontcare.mp4` | 75, 193, 310 |
 | 8 (`10`) | `adaptive_tree_split.mp4` | 46, 87, 131, 164, 210, 263, 325 |
 | 11 (`13`) | `ablation_bars.mp4` | 48, 71, 94, 160, 205, 320 |

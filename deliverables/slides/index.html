@@ -148,7 +148,7 @@
       <li class="own"><i>2</i><p><b>sh_fitting/</b><span>fit, split, refine</span></p></li>
     </ol>
     <div class="vp" data-vp="pipeline"><canvas aria-label="The dog mesh shows its parts, the parts move apart, then SH primitives take their place and join"></canvas></div>
-    <p class="result" data-step="3"><b>0.9658</b> IoU<i></i><b>126 s</b></p>
+    <p class="result" data-step="3"><b>0.9658</b> IoU</p>
   </div>
 </section>
 
@@ -168,14 +168,14 @@
     </div>
     <div class="s5-bar">
       <div id="s5-caption" aria-live="polite">
-        <p data-at="0">watertight mesh + dense source SDF on a 128³ grid</p>
+        <p data-at="0">mesh + dense source SDF on a 128³ grid</p>
         <p data-at="1">face features → clustering tree → labels per face</p>
         <p data-at="2">inside voxels next to the outside take the nearest face's label (slice x = 0.07; grey = still unlabelled)</p>
         <p data-at="3">each voxel: label of the nearest seed along paths inside the shape (geodesic Dijkstra), then light smoothing</p>
-        <p data-at="4">sdf_part = max(sdf_shape, sdf_region) (node 29, red inside)</p>
+        <p data-at="4">sdf_part = max(sdf_shape, sdf_region) (node 29, red = cut face)</p>
         <p data-at="5">marching-cubes meshes of the 8-part cut (exploded)</p>
         <div class="s5-key" data-at="4">
-          <span>part surface (SDF = 0)</span><span>whole shape</span><span>cut face (don't care)</span>
+          <span>part surface (SDF = 0)</span><span>whole shape</span><span>cut face</span>
         </div>
       </div>
       <div class="s5-kpi"><span><b>0</b> errors</span> · <span><b>0.005–0.030</b> vox</span> · <span><b>31–42</b> s</span></div>
@@ -198,46 +198,50 @@
 
 <!-- ============================== PART 3 · Speaker 3 · 2:30 ============================== -->
 
-<section class="slide" data-id="9" data-part="3" data-time="50" data-steps="4">
-  <header><h1>PCA init, masked loss, degree schedule</h1><span class="tag">init.py</span><span class="tag">fit.py</span></header>
-  <div class="body sv">
-    <video class="hero" src="./assets/manim/degree_schedule.mp4" preload="auto" muted playsinline aria-label="Animation: masked part target and the coarse-to-fine degree schedule"></video>
-    <ul class="pills">
-      <li data-step="1"><b>PCA init</b><span>s = √(5λ)</span></li>
-      <li data-step="2"><b>Masked loss</b><span>occ + surface + f²</span></li>
-      <li data-step="3"><b>250 steps</b><span>per degree stage</span></li>
+<section class="slide" data-id="9" data-part="3" data-time="50">
+  <header><h1>SH Primitive Optimization</h1></header>
+  <div class="body sopt">
+    <img src="./assets/dog_pipeline_opt.png" alt="One SH primitive fitted to the dog: PCA init (ellipsoid, c = 0), then stage 1 affine only, and stages 2 to 4 unlocking degrees 2, 3 and 4, 250 iterations each">
+    <ul>
+      <li>Optimization with PyTorch</li>
+      <li>Loss terms borrowed from ResFit</li>
+      <li>One SH Primitive optimized to fit each part</li>
     </ul>
   </div>
 </section>
 
 <section class="slide" data-id="7" data-part="3" data-time="45" data-steps="2">
-  <header><h1>Loss mask</h1><span class="tag">targets.py</span><span class="tag">fit.py</span></header>
+  <header><h1>Optimization Loss</h1></header>
   <div class="body s6">
-    <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: labels 1 in part k, 0 outside the shape, minus 1 in another part; ignoring minus 1 lets the primitive overhang the cut instead of leaving a gap"></video>
-    <div class="side">
-      <figure class="crop">
-        <div class="crop-win"><img src="./assets/mesh-to-part-sdfs-dog.jpg" alt="Real SDF slice of dog node 29 with the cut face marked as don't care"></div>
-        <figcaption class="cap">dog node 29</figcaption>
-      </figure>
-      <div class="col">
-        <ul class="rules" data-step="1">
-          <li><span class="tag">occ</span> labels 1 and 0 only</li>
-          <li><span class="tag">surf</span> outer surface of part k</li>
-          <li data-step="2"><span class="tag">IoU</span> same labels, split test</li>
-        </ul>
-      </div>
+    <div class="labels-col">
+      <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: labels 1 in part k, 0 outside the shape, minus 1 in another part; ignoring minus 1 lets the primitive overhang the cut instead of leaving a gap"></video>
+      <p class="note-box">Per-part labels calculated from the part label volume from part_sdf, and an inside test on the mesh</p>
+    </div>
+    <div class="terms">
+      <h2>Losses <small>borrowed from ResFit</small></h2>
+      <ul>
+        <li><b>Grid occupancy</b> soft occupancy vs. label on grid points; fits the part's volume.<em>Mask: labels 1 and 0, −1 ignored</em></li>
+        <li><b>Surface-adjacent occupancy</b> the same on points jittered around the surface; sharpens the boundary.<em>Mask: labels 1 and 0, −1 ignored</em></li>
+        <li><b>Surface SDF</b> f² on the shape's surface samples; pulls the primitive's surface onto the part's.<em>Mask: part k's own outer surface</em></li>
+      </ul>
+      <h2>Regularizers</h2>
+      <ul>
+        <li><b>SH smoothness</b> Σ l(l+1)·c²; damps high-degree wiggles.<em>No mask</em></li>
+        <li><b>Centre inside</b> relu(part SDF at the centre); keeps the centre in part k, so the star shape holds.<em>Uses part k's SDF</em></li>
+      </ul>
     </div>
   </div>
 </section>
 
 <section class="slide" data-id="10" data-part="3" data-time="50" data-steps="6">
-  <header><h1>Adaptive tree split, joint refinement</h1><span class="tag">split.py</span></header>
-  <div class="body sv">
+  <header><h1>Adaptive Tree Split + Joint Refinement</h1></header>
+  <div class="body sv s8">
     <video class="hero" src="./assets/manim/adaptive_tree_split.mp4" preload="auto" muted playsinline aria-label="Animation: the part tree splits where the fit is poor, then a joint refinement closes seams"></video>
     <ul class="pills">
-      <li data-step="1"><b>Split if</b><span>IoU &lt; 0.8 or coverage &lt; 0.95</span></li>
-      <li data-step="3"><b>1.5179 → 0.0871</b><span>dog CD with coverage</span></li>
-      <li data-step="6"><b>Joint refine</b><span>hard-min union, 10–25 s</span></li>
+      <li data-step="1">Split if IoU &lt; 0.8 or coverage &lt; 0.95</li>
+      <li data-step="3">Fit sub parts or 2-means splits</li>
+      <li data-step="5">Undo split if IoU gain &lt; 0.02</li>
+      <li data-step="6">Final whole shape joint refinement</li>
     </ul>
   </div>
 </section>
@@ -308,7 +312,7 @@
 </section>
 
 <section class="slide" data-id="14" data-part="4" data-time="40" data-steps="4" data-close-step="4">
-  <header><h1>Limits, unseen shapes, close</h1></header>
+  <header><h1>Limitations and Next Steps</h1></header>
   <div class="body s13">
     <div class="vp" data-vp="limits">
       <canvas aria-label="Rod and cube, each fitted with one SH primitive of degree 4; the sharp target is drawn over it as a wireframe"></canvas>
@@ -316,13 +320,19 @@
     </div>
     <div class="col">
       <ul class="pills">
-        <li class="red" data-step="1"><b>Band-limited</b><span>rod 0.907 vs. 0.971<span data-step="2"> · cube 0.89</span></span></li>
+        <li class="red" data-step="1"><b>Band-limited: no sharp edges or corners</b><span>rod 0.907 vs. ResFit 0.971<span data-step="2"> · cube 0.89</span></span></li>
         <li class="red" data-step="3"><b>Overlap 0.3–0.5</b><span>ResFit 0.00–0.29</span></li>
-        <li class="red" data-step="3"><b>Best of 4 runs</b><span>±0.01 IoU noise</span></li>
+        <li class="red" data-step="3"><b>Non-deterministic runs</b><span>up to 0.008 IoU between runs</span></li>
       </ul>
-      <div class="closing" data-step="4">
-        <p class="cli">python run.py --obj new.obj --L 4 --refine</p>
-        <p class="take"><b>Organic → SH</b><b>CAD → SuperFrusta</b><b class="blue">Next: hybrid</b></p>
+      <div class="next" data-step="4">
+        <h2>Next Steps</h2>
+        <ul>
+          <li>Hybrid representation</li>
+          <li>Adaptive max SH degree per primitive</li>
+          <li>Hierarchical SH modulation</li>
+          <li>Overlap penalty in joint refinement</li>
+          <li>SuperQuadric base shape</li>
+        </ul>
       </div>
     </div>
   </div>
