@@ -92,7 +92,7 @@ Each row starts at step 0. Each arrow takes one press. The opening orbit and gen
 | Opening 2 | 1 | Camera descends to 8° over 1.15 s with `cubic-bezier(0.16, 1, 0.3, 1)`. Back reverses the move |
 | Index 1 | 1 | Highlight Problem & Primitive beside the assembled dog. Drag to turn it. |
 | 1 | 3 | Mesh and fit with a stationary arrow → separate primitives → reassemble the dog |
-| 2 (`3`) | 4 | Quiet preview → dog and sofa → dog tail → rod and pot |
+| 2 (`3`) | 4 | Quiet preview → dog and sofa → dog tail → pot with 12 and 24 primitives |
 | 3 (`4`) | 5 | Ellipsoid → degree 2 → degree 3 → degree 4 → parameter count |
 | Index 1 → 2 | 1 | Dog wireframe and fixed section highlight |
 | 4 (`5`) | 4 | Mesh → labelled parts → separate parts → joined fit |
@@ -151,7 +151,7 @@ Earlier captures use the previous slide numbering.
 In this list, slides are named by `data-id`.
 
 - Slides 1, 5, `idx01` and `idx34` use the 17 fitted primitives of the `dog` in `assets/meshes/dog_sh_prims.json` (`--geometric_only --L 4 --refine --max_prims 20 --threshold 0.90 --cov_threshold 0.98`, full schedule, IoU 0.9701; see `slideFits` in `assets/renders/manifest.json`). This is not the `SH-L4_refine` run of `sh_fitting/RESULTS.md` (12 primitives, IoU 0.9654), which needs the PartField checkpoint. The numbers on Slide 5 (`0.9654 IoU`, `127 s`) and the tables on Slide 11 are from that `RESULTS.md` run.
-- Slide 3: drag each panel independently. The dog and sofa are original meshes. Crimson marks the short tail on the dog mesh. The rod and pot use the fitted sets of 1 and 23 primitives. The comparison illustrates two budgets across shapes, without measuring error from removing the tail.
+- Slide 3: drag each panel independently. The dog and sofa are original meshes. Crimson marks the short tail on the dog mesh. The last panel shows the pot fitted with a 12-primitive budget (`pot_max12_sh_prims.json`, one run of `--max_prims 12`, IoU 0.9106) beside the 24-primitive fit (IoU 0.9642). The tail panel does not measure the error from removing the tail.
 - Slide 4 uses the fitted `dog` primitive with the strongest degree-3 terms, with a separate click for each degree. Blue is a dent and red is a bulge against the ellipsoid.
 - Slide 5: the coloured parts of the `dog` mesh are the faces grouped by the nearest fitted primitive. They are a picture of the part idea, not PartField labels.
 - Slide 11: one table with two views, `vs. Baseline (Rand-K8)` and `vs. SOTA (ResFit)`; a click or the two buttons change the view. All numbers, and the Mean row, are from `sh_fitting/RESULTS.md`.

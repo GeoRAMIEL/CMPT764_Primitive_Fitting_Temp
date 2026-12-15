@@ -83,8 +83,9 @@ window.SLIDE_NOTES = {
       { step: 2, click: true, cue: 'Highlight the short tail in crimson', lines: [
         '(click) Thin parts like the tail barely change the volume, yet they dominate the Chamfer error.',
       ] },
-      { step: 3, click: true, cue: 'Compare one rod primitive with 24 pot primitives', lines: [
-        '(click) And accuracy fights against a compact primitive count on shapes we have never seen.',
+      { step: 3, click: true, cue: 'Compare the pot with 12 and with 24 primitives', lines: [
+        '(click) And we need to balance primitive count and representation accuracy.',
+        'With 12 primitives the pot reaches about 0.91 IoU, and with 24 about 0.96.',
       ] },
     ],
   },

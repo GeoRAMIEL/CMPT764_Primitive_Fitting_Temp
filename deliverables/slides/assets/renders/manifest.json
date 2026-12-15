@@ -307,8 +307,8 @@
   },
   "meshData": {
    "file": "meshes/mesh_data.js",
-   "bytes": 1182574,
-   "command": "written by deliverables/slides/tools/export_fit_assets.py from the 15 JSON files"
+   "bytes": 1191249,
+   "command": "written by deliverables/slides/tools/export_fit_assets.py from the 16 JSON files"
   }
  },
  "fitResults": {
@@ -370,6 +370,21 @@
     "overlap": 0.5177,
     "fitSeconds": 122.8,
     "sourceRun": "outputs/sh_fitting/sofa_L4_refine_rerun4"
+   }
+  },
+  "extraFits": {
+   "pot_max12": {
+    "use": "Slide 2 (id 3), 'Accuracy vs. count' panel: the pot with a 12-primitive budget beside the 24-primitive fit above",
+    "command": "python sh_fitting/run.py --shape pot --tag L4_refine_max12 --L 4 --refine --max_prims 12 --no_prim_meshes",
+    "nPrims": 12,
+    "nFloats": 360,
+    "iou128": 0.9106,
+    "biSurfaceIou": 0.7942,
+    "chamfer2048": 0.1919,
+    "overlap": 0.3647,
+    "fitSeconds": 127.1,
+    "sourceRun": "outputs/sh_fitting/pot_L4_refine_max12 (one run on 2026-12-15, not best of 4)",
+    "file": "meshes/pot_max12_sh_prims.json (export_fit_assets.py --extra pot_max12 <run>)"
    }
   }
  }

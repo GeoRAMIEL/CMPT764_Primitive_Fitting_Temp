@@ -3,11 +3,15 @@
 Writes, for each shape in RUN_DIR/<shape>/ (primitives.npz, full_mesh.obj, summary.json):
   assets/meshes/<shape>_sh_prims.json  fitted SH primitives (t, R, rot6d, s, c) + a surface check
   assets/meshes/<shape>_recon.json     the evaluated union mesh, decimated for the live 3D views
-and then rebuilds assets/meshes/mesh_data.js, which bundles all 15 JSON files for file://.
+and then rebuilds assets/meshes/mesh_data.js, which bundles all JSON files for file://.
 The input meshes (<shape>.json) are left as they are.
+
+--extra KEY RUN_DIR exports one more fit (primitives only) as assets/meshes/KEY_sh_prims.json, e.g. the pot
+with a 12-primitive budget for the tensions slide. Extra fits stay in the bundle when it is rebuilt.
 
 Needs numpy, trimesh and fast-simplification (no torch: the SH basis is ported below).
   python deliverables/slides/tools/export_fit_assets.py outputs/sh_fitting/best_L4_refine_2026-12-15
+  python deliverables/slides/tools/export_fit_assets.py --extra pot_max12 outputs/sh_fitting/pot_L4_refine_max12
 """
 import json
 import math
@@ -77,7 +81,7 @@ def export_prims(name, run, summary):
         prims.append({"t": r6(t[k]), "R": r6(R[k]), "rot6d": r6(R[k][:, :2].T), "s": r6(s[k]), "c": r6(c[k])})
     ev, args = summary["evaluation"], summary["args"]
     method = (f"sh_fitting run.py --shape {name} --L {L} --refine (PartField part tree, adaptive split; "
-              f"run {run.resolve().parent.name}/{name})")
+              f"run {run.resolve().parent.name}/{run.resolve().name})")
     fit = {
         "command": f"--shape {name} --L {args['L']} --refine --iters {args['iters']} --max_prims {args['max_prims']} "
                    f"--threshold {args['threshold']} --cov_threshold {args['cov_threshold']} --refine_iters {args['refine_iters']}",
@@ -112,9 +116,11 @@ def dump(obj):
 
 def write_bundle():
     keys = SHAPES + [f"{n}_sh_prims" for n in SHAPES] + [f"{n}_recon" for n in SHAPES]
+    keys += sorted(p.stem for p in MESHES.glob("*_sh_prims.json") if p.stem not in keys)  # --extra fits
     lines = [
-        "// mesh_data.js: the 15 files of this folder (*.json) as one classic script, so the deck opens from file:// with no fetch.",
+        f"// mesh_data.js: the {len(keys)} files of this folder (*.json) as one classic script, so the deck opens from file:// with no fetch.",
         "// Per course shape: <shape> (input mesh), <shape>_sh_prims (fitted SH primitives), <shape>_recon (union mesh of the fit).",
+        "// Extra fits: <key>_sh_prims (see export_fit_assets.py --extra).",
         "// Generated from the .json files by deliverables/slides/tools/export_fit_assets.py; do not edit by hand.",
         "window.SLIDE_MESHES = {",
         *[f"  {k}: {dump(json.loads((MESHES / f'{k}.json').read_text()))}," for k in keys],
@@ -136,5 +142,18 @@ def main(run_root):
     write_bundle()
 
 
+def extra(key, run):
+    run = Path(run)
+    summary = json.loads((run / "summary.json").read_text())
+    prims = export_prims(summary["shape"], run, summary)
+    prims["name"] = key
+    (MESHES / f"{key}_sh_prims.json").write_text(dump(prims))
+    print(f"{key}: {summary['shape']}, {prims['n_prims']} prims, IoU {prims['iou']}")
+    write_bundle()
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--extra":
+        extra(sys.argv[2], sys.argv[3])
+    else:
+        main(sys.argv[1])

@@ -1034,9 +1034,11 @@ async function buildScenes() {
     makeItem({ ...geoms.dog, indices: Uint32Array.from(tailFaces) }, { colA: 'red', lo: .75 }),
   ] });
 
+  // The pot with a 12-primitive budget (outputs/sh_fitting/pot_L4_refine_max12) beside its canon 24-primitive fit.
+  const potMax12 = await loadJSON('pot_max12_sh_prims');
   const budget = viewport('budget', { yaw: -.48, pitch: .26, spin: 0 });
   budget.setGrid({ cols: 2, rows: 1, cells: [
-    { items: shAssembly(fits[3].primitives, level.many), orient: eulerDeg(0, 0, -18), scale: .89, floor: false },
+    { items: shAssembly(potMax12.primitives, level.many), orient: eulerDeg(0, 28), scale: .87, floor: false },
     { items: shAssembly(fits[2].primitives, level.many), orient: eulerDeg(0, 28), scale: .87, floor: false },
   ] });
 
