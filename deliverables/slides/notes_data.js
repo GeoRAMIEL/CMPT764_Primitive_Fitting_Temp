@@ -396,7 +396,7 @@ window.SLIDE_NOTES = {
         'The sanity tests at degree 4 reach nearly perfect IoU on the sphere and ellipsoid, about 0.98 on the peanut, and about 0.89 on the cube.',
         'A U-shape is not star-shaped, so one primitive gets about 0.39, and the split brings it to about 0.86 with 8 primitives.',
         'All settings are fixed defaults and are not tuned per shape.',
-        'All runs use seed 0, but GPU runs are not bit-reproducible and reruns move the IoU by about 0.01, so smaller gaps count as ties.',
+        'All runs use seed 0, but GPU runs are not bit-reproducible and reruns move the IoU by up to about 0.008, so smaller gaps count as ties.',
         'The planned next step is a cost-aware choice between SH and SuperFrustum per part.',
       ] },
     ],
