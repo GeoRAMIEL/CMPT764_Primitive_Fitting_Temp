@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter View · CMPT 764 Primitive Fitting</title>
+<style>
+/* Presenter View. Same rules as the deck: 4 colours (and their alpha tints), one font family. */
+:root {
+  --c-bg: #FFFFFF;
+  --c-ink: #181C24;
+  --c-blue: #2166AC;
+  --c-red: #B2182B;
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--c-ink);
+  background: var(--c-bg);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+html, body { height: 100%; }
+body {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; font-family: var(--font); color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+
+/* ---------------------------------------------------------- top bar */
+#bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 22px;
+  background: var(--c-ink);
+  color: var(--c-bg);
+}
+#clock {
+  min-width: 3.3em;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+#clock.over { color: var(--c-bg); background: var(--c-red); border-radius: 10px; padding: 2px 10px; }
+#speaker {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--c-blue);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#speaker.late { background: var(--c-red); }
+#bar .keys { display: flex; gap: 8px; margin-left: auto; }
+#bar button {
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#bar button:hover { background: rgba(255, 255, 255, 0.22); }
+#bar button.main { background: var(--c-blue); }
+#bar button.main:hover { background: rgba(33, 102, 172, 0.82); }
+#bar button .click { margin-left: 6px; }
+#counter { font-size: 16px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#counter b { color: var(--c-bg); }
+#counter span { color: rgba(255, 255, 255, 0.62); }
+
+/* ---------------------------------------------------------- speaker split track (10:00) */
+#track { position: relative; display: flex; gap: 3px; height: 8px; background: var(--c-ink); padding: 0 22px 0; }
+#track i { position: relative; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+#track i.on { background: rgba(255, 255, 255, 0.34); }
+#track i u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c-blue); }
+#track i.late u { background: var(--c-red); }
+
+/* ---------------------------------------------------------- panes */
+main { display: grid; grid-template-columns: 42% 58%; min-height: 0; }
+#left { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-right: 1px solid rgba(24, 28, 36, 0.12); min-height: 0; overflow-y: auto; }
+.card { padding: 20px 22px; border-radius: 16px; background: rgba(24, 28, 36, 0.045); }
+.card h2 { font-size: 12.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(24, 28, 36, 0.55); }
+#now { border-top: 4px solid var(--c-blue); border-radius: 4px 4px 16px 16px; background: rgba(33, 102, 172, 0.07); }
+#now h2 { color: var(--c-blue); }
+#title { margin-top: 8px; font-size: 30px; font-weight: 700; line-height: 1.14; letter-spacing: -0.02em; }
+#meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#meta span { padding: 4px 12px; border-radius: 999px; background: var(--c-bg); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#cue::before { content: "On screen"; display: block; color: var(--c-blue); font-size: 13px; font-weight: 700; text-transform: uppercase; }
+#cue { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(33, 102, 172, 0.2); font-size: 17px; color: rgba(24, 28, 36, 0.82); }
+#dots { display: flex; gap: 6px; margin-top: 16px; }
+#dots i { width: 26px; height: 6px; border-radius: 3px; background: rgba(33, 102, 172, 0.2); }
+#dots i.done { background: rgba(33, 102, 172, 0.55); }
+#dots i.now { background: var(--c-blue); }
+#next { border-top: 4px solid var(--c-ink); border-radius: 4px 4px 16px 16px; }
+#nextCue { margin-top: 8px; font-size: 20px; font-weight: 600; line-height: 1.3; }
+#link { margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: rgba(24, 28, 36, 0.55); }
+#link i { width: 9px; height: 9px; border-radius: 50%; background: var(--c-red); }
+#link.on i { background: var(--c-blue); }
+
+#notes { padding: 14px 26px 40vh; overflow-y: auto; min-height: 0; scroll-behavior: smooth; }
+.beat {
+  margin-top: 12px;
+  padding: 12px 18px 14px;
+  border-left: 5px solid rgba(24, 28, 36, 0.12);
+  border-radius: 0 12px 12px 0;
+  color: rgba(24, 28, 36, 0.7);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.beat:hover { background: rgba(24, 28, 36, 0.035); }
+.beat h3 { font-size: 12.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(24, 28, 36, 0.45); }
+.beat p { margin-top: 9px; font-size: 22px; line-height: 1.36; }
+.beat.done { color: rgba(24, 28, 36, 0.34); }
+.beat.now { border-left-color: var(--c-blue); background: rgba(33, 102, 172, 0.07); color: var(--c-ink); }
+.beat.now h3 { color: var(--c-blue); }
+.click {
+  display: inline-block;
+  padding: 0 0.42em;
+  border-radius: 0.36em;
+  background: var(--c-red);
+  color: var(--c-bg);
+  font-size: 0.8em;
+  font-weight: 700;
+  vertical-align: 0.08em;
+}
+.beat.done .click { background: rgba(178, 24, 43, 0.4); }
+
+@media (max-width: 860px) {
+  #bar { flex-wrap: wrap; }
+  #clock { font-size: 34px; }
+  .beat p { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<header id="bar">
+  <div id="clock">10:00</div>
+  <div id="speaker"></div>
+  <div id="counter"></div>
+  <div class="keys">
+    <button id="play" class="main" title="P">Play</button>
+    <button id="reset" title="R">Reset</button>
+    <button id="prev" title="←">Prev</button>
+    <button id="nextStep" class="main" title="→ or Space">Next <b class="click">(click)</b></button>
+  </div>
+</header>
+<div id="track"></div>
+
+<main>
+  <aside id="left">
+    <section id="now" class="card">
+      <h2 id="label"></h2>
+      <p id="title"></p>
+      <div id="meta"></div>
+      <p id="cue"></p>
+      <div id="dots"></div>
+    </section>
+    <section id="next" class="card">
+      <h2>Up Next</h2>
+      <p id="nextCue"></p>
+    </section>
+    <p id="link"><i></i><span></span></p>
+  </aside>
+  <section id="notes"></section>
+</main>
+
+<script src="notes_data.js"></script>
+<script>
+// Presenter View of the deck. Classic script: it works from file:// (double-click) and from http.
+//
+// Link with the deck (index.html):
+//   deck -> here: { type: 'cmpt764-state', slideIdx, slideId, step, maxStep, timerSec, timerRunning, slideTitle, speaker, nextCue }
+//   here -> deck: { type: 'cmpt764-cmd', cmd: 'hello'|'next'|'prev'|'nextSlide'|'prevSlide'|'goto'|'timerToggle'|'timerReset', slideId, step }
+// Commands go to the window that opened this page by window.postMessage (works on file://).
+// Without that window, and when served by http, they go by BroadcastChannel to a deck in another tab.
+// Without a deck window this page works alone: it keeps its own slide, beat and clock.
+(() => {
+'use strict';
+
+const NOTES = window.SLIDE_NOTES, ORDER = window.SLIDE_ORDER, SPLITS = window.SPEAKER_SPLITS;
+const TOTAL = SPLITS.reduce((sum, split) => sum + split.seconds, 0); // 600 s
+const MAIN = ORDER.filter((id) => /^\d+$/.test(id)).length;            // 14 numbered slides
+const $ = (id) => document.getElementById(id);
+
+const state = { slideId: ORDER[0], step: 0, nextCue: '' };
+const timer = { running: false, base: 0, since: Date.now() };
+let linked = false, lastSeen = 0;
+
+const beatsOf = (id) => NOTES[id].beats;
+const maxStep = (id) => beatsOf(id).length - 1;
+const elapsed = () => timer.base + (timer.running ? (Date.now() - timer.since) / 1000 : 0);
+const clock = (seconds) => {
+  const s = Math.abs(Math.round(seconds));
+  return `${seconds < 0 ? '+' : ''}${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/* ---------------------------------------------------------- link to the deck */
+
+// A file opened alone remains a rehearsal. A named popup can recover even
+// if its opener reference is lost. Only one transport sends each command.
+const useChannel = location.protocol !== 'file:' || window.name === 'cmpt764-presenter';
+const channel = useChannel && 'BroadcastChannel' in window ? new BroadcastChannel('cmpt764-deck' + (location.protocol === 'file:' ? location.pathname.replace(/[^/]+$/, '') : '')) : null;
+const deckWindow = () => (window.opener && !window.opener.closed ? window.opener : null);
+
+function post(cmd, extra) {
+  const message = { type: 'cmpt764-cmd', cmd, ...extra }, deck = deckWindow();
+  if (deck) deck.postMessage(message, '*'); // one path only, or the deck does the command two times
+  else channel?.postMessage(message);
+}
+
+function onState(data) {
+  if (!data || data.type !== 'cmpt764-state' || !NOTES[data.slideId]) return;
+  linked = true;
+  lastSeen = Date.now();
+  const moved = data.slideId !== state.slideId || data.step !== state.step;
+  state.slideId = data.slideId;
+  state.step = Math.min(Math.max(data.step, 0), maxStep(data.slideId));
+  state.nextCue = data.nextCue || '';
+  timer.running = Boolean(data.timerRunning);
+  timer.base = Number(data.timerSec) || 0;
+  timer.since = Date.now();
+  render(moved);
+}
+
+window.addEventListener('message', (event) => onState(event.data));
+channel?.addEventListener('message', event => { if (!deckWindow()) onState(event.data); });
+
+/* ---------------------------------------------------------- commands (to the deck, or local when alone) */
+
+const local = {
+  next() {
+    const at = ORDER.indexOf(state.slideId);
+    if (state.step < maxStep(state.slideId)) state.step += 1;
+    else if (at < ORDER.length - 1) { state.slideId = ORDER[at + 1]; state.step = 0; }
+  },
+  prev() {
+    const at = ORDER.indexOf(state.slideId);
+    if (state.step > 0) state.step -= 1;
+    else if (at > 0) { state.slideId = ORDER[at - 1]; state.step = maxStep(state.slideId); }
+  },
+  nextSlide() {
+    const at = ORDER.indexOf(state.slideId);
+    if (at < ORDER.length - 1) { state.slideId = ORDER[at + 1]; state.step = 0; }
+  },
+  prevSlide() {
+    const at = ORDER.indexOf(state.slideId);
+    if (at > 0) { state.slideId = ORDER[at - 1]; state.step = 0; }
+  },
+  goto({ slideId, step }) {
+    state.slideId = slideId;
+    state.step = Math.min(Math.max(step, 0), maxStep(slideId));
+  },
+  timerToggle() {
+    if (timer.running) timer.base = elapsed();
+    else timer.since = Date.now();
+    timer.running = !timer.running;
+  },
+  timerReset() {
+    timer.base = 0;
+    timer.since = Date.now();
+  },
+};
+
+function command(cmd, extra) {
+  if (linked || deckWindow()) post(cmd, extra); // the deck answers with its new state
+  else { local[cmd](extra); state.nextCue = ''; render(true); }
+}
+
+/* ---------------------------------------------------------- drawing */
+
+// What comes after the current beat (the deck sends the same text when it is linked).
+function upNext() {
+  if (linked && state.nextCue) return state.nextCue;
+  const at = ORDER.indexOf(state.slideId), after = NOTES[ORDER[at + 1]];
+  if (state.step < maxStep(state.slideId)) return `(click) ${beatsOf(state.slideId)[state.step + 1].cue}`;
+  return after ? window.slideEntryCue(after) : 'End of the deck';
+}
+
+// Text with "(click)" at its start: the mark becomes a red badge.
+function withClick(el, text) {
+  el.textContent = '';
+  if (text.startsWith('(click) ')) {
+    const badge = document.createElement('b');
+    badge.className = 'click';
+    badge.textContent = '(click)';
+    el.append(badge, ` ${text.slice(8)}`);
+  } else el.textContent = text;
+  return el;
+}
+
+function buildTrack() {
+  for (const split of SPLITS) {
+    const part = document.createElement('i');
+    part.style.flex = `${split.seconds} 0 0`;
+    part.title = split.speaker;
+    part.append(document.createElement('u'));
+    $('track').append(part);
+  }
+}
+
+let shown = '';
+
+function renderNotes() {
+  const note = NOTES[state.slideId], holder = $('notes');
+  if (shown !== state.slideId) {
+    shown = state.slideId;
+    holder.textContent = '';
+    note.beats.forEach((beat, k) => {
+      const block = document.createElement('article');
+      block.className = 'beat';
+      block.dataset.step = k;
+      const head = document.createElement('h3');
+      head.textContent = `Beat ${k + 1} / ${note.beats.length} · ${beat.cue}`;
+      block.append(head);
+      for (const line of beat.lines) block.append(withClick(document.createElement('p'), line)); // one sentence per line
+      block.addEventListener('click', () => command('goto', { slideId: state.slideId, step: k }));
+      holder.append(block);
+    });
+  }
+  for (const block of holder.children) {
+    const k = Number(block.dataset.step);
+    block.classList.toggle('done', k < state.step);
+    block.classList.toggle('now', k === state.step);
+  }
+}
+
+function render(moved) {
+  const note = NOTES[state.slideId], beats = note.beats;
+  const number = /^\d+$/.test(state.slideId) ? `Slide ${state.slideId} / ${MAIN}` : note.label;
+
+  $('counter').innerHTML = '';
+  const strong = document.createElement('b');
+  strong.textContent = number;
+  const beatText = document.createElement('span');
+  beatText.textContent = ` · Beat ${state.step + 1} / ${beats.length}`;
+  $('counter').append(strong, beatText);
+
+  $('label').textContent = note.label;
+  $('title').textContent = note.title;
+  $('meta').textContent = '';
+  for (const text of [note.speaker, `plan ${clock(note.durationSec)}`]) {
+    const chip = document.createElement('span');
+    chip.textContent = text;
+    $('meta').append(chip);
+  }
+  $('cue').textContent = beats[state.step].cue;
+  $('dots').textContent = '';
+  beats.forEach((_, k) => {
+    const dot = document.createElement('i');
+    dot.className = k < state.step ? 'done' : k === state.step ? 'now' : '';
+    $('dots').append(dot);
+  });
+  withClick($('nextCue'), upNext());
+
+  renderNotes();
+  if (moved) {
+    const active = $('notes').querySelector('.beat.now');
+    active?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  tick();
+}
+
+// Clock, speaker badge and split track: these change with time, so they have their own loop.
+function tick() {
+  const used = elapsed(), left = TOTAL - used;
+  $('clock').textContent = clock(left);
+  $('clock').classList.toggle('over', left < 0);
+  $('play').textContent = timer.running ? 'Pause' : 'Play';
+
+  // Who must speak now by the clock, against who owns the slide that is open.
+  let start = 0, due = SPLITS[SPLITS.length - 1], dueStart = TOTAL - due.seconds;
+  SPLITS.forEach((split, k) => {
+    const part = $('track').children[k], end = start + split.seconds;
+    const fill = Math.min(Math.max((used - start) / split.seconds, 0), 1);
+    part.firstChild.style.width = `${fill * 100}%`;
+    part.classList.toggle('on', split.speaker === NOTES[state.slideId].speaker);
+    if (used >= start && used < end) { due = split; dueStart = start; }
+    start = end;
+  });
+  const owner = SPLITS.find((split) => split.speaker === NOTES[state.slideId].speaker) || due;
+  const ownerStart = SPLITS.slice(0, SPLITS.indexOf(owner)).reduce((sum, split) => sum + split.seconds, 0);
+  const late = used > ownerStart + owner.seconds; // the open slide belongs to a speaker whose time is used up
+  $('speaker').textContent = `${owner.speaker} · ${clock(ownerStart)}–${clock(ownerStart + owner.seconds)}`;
+  const intro = NOTES[state.slideId].speaker === 'Pre-roll';
+  if (intro) $('speaker').textContent = 'Pre-roll · Press P on Index 1';
+  $('speaker').classList.toggle('late', !intro && late);
+  for (const part of $('track').children) part.classList.toggle('late', late && part.classList.contains('on'));
+
+  const live = linked && (Boolean(deckWindow()) || Date.now() - lastSeen < 4500);
+  if (linked && !live) linked = false; // the deck was closed: continue alone
+  $('link').classList.toggle('on', live);
+  $('link').lastChild.textContent = live ? 'Linked to the deck' : 'Standalone · open from the deck with S';
+}
+
+/* ---------------------------------------------------------- input */
+
+$('play').addEventListener('click', () => command('timerToggle'));
+$('reset').addEventListener('click', () => command('timerReset'));
+$('prev').addEventListener('click', () => command('prev'));
+$('nextStep').addEventListener('click', () => command('next'));
+
+window.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key;
+  if (key === 'ArrowRight' || key === ' ' || key === 'PageDown') command(event.shiftKey ? 'nextSlide' : 'next');
+  else if (key === 'ArrowLeft' || key === 'PageUp') command(event.shiftKey ? 'prevSlide' : 'prev');
+  else if (key === 'p' || key === 'P') command('timerToggle');
+  else if (key === 'r' || key === 'R') command('timerReset');
+  else return;
+  event.preventDefault();
+  document.activeElement?.blur?.(); // Space must not press the last clicked button a second time
+});
+
+buildTrack();
+render(true);
+setInterval(tick, 250);
+post('hello'); // a deck that hears this sends its state
+setInterval(() => post('hello'), 2000); // also finds a deck that was opened or loaded again later
+
+window.presenter = { state, timer, get linked() { return linked; } };
+})();
+</script>
+</body>
+</html>
