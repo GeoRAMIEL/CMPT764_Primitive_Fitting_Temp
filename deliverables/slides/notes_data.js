@@ -348,7 +348,7 @@ window.SLIDE_NOTES = {
 
   '14': {
     label: 'Slide 12',
-    title: 'Limits, unseen shapes, close',
+    title: 'Limitations and Next Steps',
     speaker: 'Speaker 4',
     durationSec: 40,
     beats: [

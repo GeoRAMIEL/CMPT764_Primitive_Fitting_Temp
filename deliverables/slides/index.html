@@ -312,7 +312,7 @@
 </section>
 
 <section class="slide" data-id="14" data-part="4" data-time="40" data-steps="4" data-close-step="4">
-  <header><h1>Limits, unseen shapes, close</h1></header>
+  <header><h1>Limitations and Next Steps</h1></header>
   <div class="body s13">
     <div class="vp" data-vp="limits">
       <canvas aria-label="Rod and cube, each fitted with one SH primitive of degree 4; the sharp target is drawn over it as a wireframe"></canvas>
@@ -320,9 +320,9 @@
     </div>
     <div class="col">
       <ul class="pills">
-        <li class="red" data-step="1"><b>Band-limited</b><span>rod 0.907 vs. 0.971<span data-step="2"> · cube 0.89</span></span></li>
+        <li class="red" data-step="1"><b>Band-limited: no sharp edges or corners</b><span>rod 0.907 vs. ResFit 0.971<span data-step="2"> · cube 0.89</span></span></li>
         <li class="red" data-step="3"><b>Overlap 0.3–0.5</b><span>ResFit 0.00–0.29</span></li>
-        <li class="red" data-step="3"><b>Best of 4 runs</b><span>±0.01 IoU noise</span></li>
+        <li class="red" data-step="3"><b>Non-deterministic runs</b><span>±0.01 IoU between runs</span></li>
       </ul>
       <div class="closing" data-step="4">
         <p class="cli">python run.py --obj new.obj --L 4 --refine</p>
