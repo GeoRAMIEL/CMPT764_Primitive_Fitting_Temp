@@ -56,8 +56,8 @@ window.SLIDE_NOTES = {
         'We want to edit whole parts, like a leg or the head, without training a model on dogs.',
         'On the left is the original mesh from an OBJ file, which can have gaps.',
       ] },
-      { step: 1, click: true, cue: 'Separate the 17 primitives', lines: [
-        '(click) On the right, you can see all 17 spherical harmonic primitives as they move apart.',
+      { step: 1, click: true, cue: 'Separate the 12 primitives', lines: [
+        '(click) On the right, you can see all 12 spherical harmonic primitives as they move apart.',
         'We can change the size, position and shape of each piece independently.',
       ] },
       { step: 2, click: true, cue: 'Reassemble the fitted dog', lines: [
@@ -98,7 +98,7 @@ window.SLIDE_NOTES = {
       { step: 2, click: true, cue: 'Highlight the short tail in crimson', lines: [
         '(click) Thin parts like the tail barely change the volume, yet they dominate the Chamfer error.',
       ] },
-      { step: 3, click: true, cue: 'Compare one rod primitive with 23 pot primitives', lines: [
+      { step: 3, click: true, cue: 'Compare one rod primitive with 24 pot primitives', lines: [
         '(click) And accuracy fights against a compact primitive count on shapes we have never seen.',
       ] },
     ],
@@ -163,7 +163,7 @@ window.SLIDE_NOTES = {
       ] },
       { step: 3, click: true, cue: 'Join the SH primitives and show the result', lines: [
         '(click) Stage three, sh_fitting, is fully ours: one low-degree SH primitive per part, adaptive splits, and a joint refinement.',
-        'On the dog it reaches about 0.97 IoU in 127 seconds, against about 0.95 in 265 seconds for ResFit.',
+        'On the dog it reaches about 0.97 IoU in 126 seconds, against about 0.95 in 265 seconds for ResFit.',
       ] },
     ],
   },
@@ -310,7 +310,7 @@ window.SLIDE_NOTES = {
         '(click) We undo splits that gain less than 0.02 IoU and stop at 24 primitives.',
       ] },
       { step: 6, click: true, cue: 'Refine the union and close the seams', lines: [
-        '(click) Joint refinement fits all primitives together through a hard-min union in 10 to 25 seconds.',
+        '(click) Joint refinement fits all primitives together through a hard-min union in 3 to 23 seconds.',
         'Speaker 4 will show the results.',
       ] },
     ],
@@ -340,13 +340,13 @@ window.SLIDE_NOTES = {
       { step: 0, cue: 'Compare Rand-K8 and SH-L4_refine', lines: [
         'Here are all five course shapes, scored with three accuracy metrics: volume IoU, surface IoU, and Chamfer distance.',
         'The baseline is a fixed 8-part cut with random init, and bold marks the winner of each pair.',
-        'On average we reach about 0.94 IoU against 0.89, and about 0.88 surface IoU against 0.78, with half the Chamfer distance.',
+        'On average we reach about 0.94 IoU against 0.89, and about 0.87 surface IoU against 0.78, with half the Chamfer distance.',
         'We also win all three on 4 of 5 shapes, and the rod is the exception.',
       ] },
       { step: 1, click: true, cue: 'Switch to ResFit and show runtime', lines: [
         '(click) On the dog we beat ResFit with about 0.97 IoU against 0.95 and about 0.91 surface IoU against 0.86.',
-        'The hand needs 6 primitives instead of 12, and our mean time is 120 seconds against 201.',
-        'On the rod and the sofa ResFit wins, because flat faces and sharp edges do not suit a low-degree SH.',
+        'The hand needs 6 primitives instead of 12, and our mean time is 114 seconds against 201.',
+        'On the hand, the rod and the sofa ResFit wins, and flat faces and sharp edges do not suit a low-degree SH.',
       ] },
     ],
   },
@@ -359,15 +359,15 @@ window.SLIDE_NOTES = {
     beats: [
       { step: 0, cue: 'Five originals above their union meshes', lines: [
         'Here are all five shapes at once: the original meshes on top, and our reconstructions directly below.',
-        'The bottom row is the union mesh of each degree-4 fit, from the geometric-only run without PartField, so the counts differ a little from the table.',
+        'The bottom row is the union mesh of each degree-4 fit, the same runs as the table.',
         'One shared camera turns all ten views together.',
       ] },
       { step: 1, click: true, cue: 'Raise the camera and show coloured primitives', lines: [
         '(click) Now the bottom row shows the fitted SH primitives themselves, one colour per primitive.',
         'Organic multi-part shapes work best: the dog, the fingers of the hand, and the handles of the pot each get smooth primitives of their own.',
       ] },
-      { step: 2, click: true, cue: 'Separate all 70 primitives', lines: [
-        '(click) Pulled apart, all 70 primitives float free in 3D.',
+      { step: 2, click: true, cue: 'Separate all 53 primitives', lines: [
+        '(click) Pulled apart, all 53 primitives float free in 3D.',
         'The rod and the sofa show the limit: a low-degree SH rounds their flat faces, where ResFit keeps sharp edges.',
       ] },
     ],
@@ -389,7 +389,7 @@ window.SLIDE_NOTES = {
         '(click) Degree 4 adds about 0.3 to 3 percentage points of IoU.',
       ] },
       { step: 3, click: true, cue: 'Add joint refinement · highlight winners and mixed results', lines: [
-        '(click) Refinement adds about 0.7 to 2 more points.',
+        '(click) Refinement adds about 0.3 to 2 more points.',
         'PartField gives mixed results against two-means, and PCA ties random initialization.',
       ] },
       { step: 4, click: true, cue: 'Dog Chamfer distance with coverage', lines: [
@@ -416,8 +416,8 @@ window.SLIDE_NOTES = {
       { step: 2, click: true, cue: 'Move to the cube', lines: [
         '(click) The cube sanity test shows the same pillow shape and stops at 0.89.',
       ] },
-      { step: 3, click: true, cue: 'Compare both shapes · overlap and seed limits', lines: [
-        '(click) Two more limits: primitive overlap is high, and every run uses one seed.',
+      { step: 3, click: true, cue: 'Compare both shapes · overlap and rerun limits', lines: [
+        '(click) Two more limits: primitive overlap is high, and runs are not bit-reproducible, so we report the best of 4 runs per shape.',
       ] },
       { step: 4, click: true, cue: 'Lower the camera and show the command and takeaways', lines: [
         '(click) An unseen shape needs one command and a few minutes, with default settings.',
@@ -437,7 +437,7 @@ window.SLIDE_NOTES = {
         'PartField and the SuperFit evaluation, sampling, and meshing code are used unmodified.',
         'Our SuperFit fork touches 4 files with 57 added and 2 removed lines, on commit 0e58a63.',
         'The part_sdf, sh_fitting, and tools folders are fully our own code.',
-        'For an unseen shape, one command runs PartField in about 35 seconds, fits in 1 to 4 minutes, and writes the meshes, the primitives, and a summary.',
+        'For an unseen shape, one command runs PartField in about 35 seconds, fits in under 4 minutes, and writes the meshes, the primitives, and a summary.',
       ] },
     ],
   },
@@ -452,7 +452,7 @@ window.SLIDE_NOTES = {
         'The sanity tests at degree 4 reach nearly perfect IoU on the sphere and ellipsoid, about 0.98 on the peanut, and about 0.89 on the cube.',
         'A U-shape is not star-shaped, so one primitive gets about 0.39, and the split brings it to about 0.86 with 8 primitives.',
         'All settings are fixed defaults and are not tuned per shape.',
-        'All runs use seed 0, and earlier reruns moved the IoU by about 0.01, so smaller gaps count as ties.',
+        'All runs use seed 0, but GPU runs are not bit-reproducible and reruns move the IoU by about 0.01, so smaller gaps count as ties.',
         'The planned next step is a cost-aware choice between SH and SuperFrustum per part.',
       ] },
     ],

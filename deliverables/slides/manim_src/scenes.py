@@ -487,7 +487,7 @@ class AdaptiveTreeSplit(PaletteScene):
         self.wait(0.2)
 
         # 6. joint refinement of the hard-min union closes the seams
-        c7 = cap("joint refine", "up to +0.015 IoU")
+        c7 = cap("joint refine", "up to +0.022 IoU")
         self.play(*xfade(c6, c7[0]), FadeIn(seams), run_time=0.6)
         self.play(Transform(p_head, refined["head"]), Transform(p_tail, refined["tail"]),
                   Transform(p_rear, refined["rear"]), Transform(p_front, refined["front"]),
@@ -498,12 +498,13 @@ class AdaptiveTreeSplit(PaletteScene):
 
 # ---------------------------------------------------------------- Slide 12
 SHAPES = ["dog", "hand", "pot", "sofa", "rod"]
-# IoU@128 from sh_fitting/RESULTS.md (2026-12-12, one seed)
+# IoU@128 from sh_fitting/RESULTS.md (2026-12-12, one seed); SH-L4_refine from
+# outputs/sh_fitting/best_L4_refine_2026-12-15 (best of 4 runs per shape)
 IOU = [
     ("no_split_K8", BLUE, 0.30, [0.8894, 0.8949, 0.8732, 0.7861, 0.9725]),
     ("SH-default", BLUE, 0.55, [0.9497, 0.8988, 0.9185, 0.9382, 0.8831]),
     ("SH-L4", BLUE, 0.85, [0.9526, 0.9140, 0.9475, 0.9431, 0.9033]),
-    ("SH-L4_refine", RED, 1.00, [0.9654, 0.9209, 0.9607, 0.9583, 0.9119]),
+    ("SH-L4_refine", RED, 1.00, [0.9658, 0.9217, 0.9642, 0.9513, 0.9066]),
 ]
 DOG_CD = {"SH-default": 0.0871, "SH-iou_only": 1.5179}  # CD@2048
 

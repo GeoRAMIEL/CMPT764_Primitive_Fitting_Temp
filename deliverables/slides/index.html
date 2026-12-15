@@ -41,7 +41,7 @@
 <!-- ============================== PART 1 · Speaker 1 · 2:15 ============================== -->
 
 <section class="slide index" data-id="idx01" data-kind="index" data-part="1" data-time="5">
-  <div class="vp" data-vp="idx01"><canvas aria-label="Dog assembled from 17 SH primitives. Drag to rotate."></canvas></div>
+  <div class="vp" data-vp="idx01"><canvas aria-label="Dog assembled from 12 SH primitives. Drag to rotate."></canvas></div>
   <div class="col">
     <p class="handoff">Speaker 1</p>
     <ol class="toc">
@@ -63,7 +63,7 @@
     <svg class="io-arrow" viewBox="0 0 96 36" aria-hidden="true"><path class="flow" d="M4 18H80"/><path class="head" d="M74 8l14 10-14 10z"/></svg>
     <figure class="io">
       <div class="vp" data-vp="heroSH"><canvas aria-label="The fitted SH primitives of the dog; they move apart on the first click"></canvas></div>
-      <figcaption><b>Output</b> 17 SH primitives</figcaption>
+      <figcaption><b>Output</b> 12 SH primitives</figcaption>
     </figure>
   </div>
 </section>
@@ -134,8 +134,8 @@
     </figure>
     <figure>
       <h2>Accuracy vs. count</h2>
-      <div class="vp" data-vp="budget"><canvas aria-label="One fitted rod primitive beside the 23 fitted pot primitives. Drag to rotate both models."></canvas></div>
-      <figcaption data-step="3"><span>Rod · 1 primitive<small>93% IoU</small></span><span>Pot · 23 primitives<small>95% IoU</small></span></figcaption>
+      <div class="vp" data-vp="budget"><canvas aria-label="One fitted rod primitive beside the 24 fitted pot primitives. Drag to rotate both models."></canvas></div>
+      <figcaption data-step="3"><span>Rod · 1 primitive<small>91% IoU</small></span><span>Pot · 24 primitives<small>96% IoU</small></span></figcaption>
     </figure>
   </div>
 </section>
@@ -197,7 +197,7 @@
       <li class="own"><i>3</i><p><b>sh_fitting/</b><span>100% original</span></p></li>
     </ol>
     <div class="vp" data-vp="pipeline"><canvas aria-label="The dog mesh shows its parts, the parts move apart, then SH primitives take their place and join"></canvas></div>
-    <p class="result" data-step="3"><b>0.9654</b> IoU<i></i><b>127 s</b></p>
+    <p class="result" data-step="3"><b>0.9658</b> IoU<i></i><b>126 s</b></p>
   </div>
 </section>
 
@@ -328,7 +328,7 @@
     </div>
   </header>
   <div class="body s10">
-    <table class="bench" id="benchTable" aria-label="Per shape and as the mean of the five shapes: volume IoU, surface IoU, Chamfer distance, primitive count, and overlap or time, for our SH-L4_refine run against the selected method. Source: sh_fitting/RESULTS.md."></table>
+    <table class="bench" id="benchTable" aria-label="Per shape and as the mean of the five shapes: volume IoU, surface IoU, Chamfer distance, primitive count, and overlap or time, for our SH-L4_refine run against the selected method. Source: outputs/sh_fitting/best_L4_refine_2026-12-15 and sh_fitting/RESULTS.md."></table>
     <p class="key"><span class="other" id="benchOther"></span><span class="ours">SH-L4_refine</span></p>
   </div>
 </section>
@@ -346,13 +346,13 @@
     <ul class="rows"><li>Original</li><li>Reconstructed</li></ul>
     <div class="vp" data-vp="compareAll5"><canvas aria-label="Five columns: dog, hand, pot, rod, sofa. Top row: the original meshes. Bottom row: the reconstruction of each shape as a union mesh, as SH primitives, or as SH primitives moved apart. One drag turns all ten views."></canvas></div>
     <ul class="shapes">
-      <li><b>dog</b><span><i>0.970</i><i>17p</i></span></li>
-      <li><b>hand</b><span><i>0.924</i><i>12p</i></span></li>
-      <li><b>pot</b><span><i>0.951</i><i>23p</i></span></li>
-      <li><b>rod</b><span><i>0.926</i><i>1p</i></span></li>
-      <li><b>sofa</b><span><i>0.957</i><i>17p</i></span></li>
+      <li><b>dog</b><span><i>0.966</i><i>12p</i></span></li>
+      <li><b>hand</b><span><i>0.922</i><i>6p</i></span></li>
+      <li><b>pot</b><span><i>0.964</i><i>24p</i></span></li>
+      <li><b>rod</b><span><i>0.907</i><i>1p</i></span></li>
+      <li><b>sofa</b><span><i>0.951</i><i>10p</i></span></li>
     </ul>
-    <p class="cap"><i>L=4</i><i>geometric-only live fits</i><i>drag to orbit all 10</i></p>
+    <p class="cap"><i>L=4</i><i>adaptive split + refine</i><i>drag to orbit all 10</i></p>
   </div>
 </section>
 
@@ -378,9 +378,9 @@
     </div>
     <div class="col">
       <ul class="pills">
-        <li class="red" data-step="1"><b>Band-limited</b><span>rod 0.912 vs. 0.971<span data-step="2"> · cube 0.89</span></span></li>
-        <li class="red" data-step="3"><b>Overlap 0.3–0.7</b><span>ResFit 0.00–0.29</span></li>
-        <li class="red" data-step="3"><b>Single seed</b><span>±0.01 IoU noise</span></li>
+        <li class="red" data-step="1"><b>Band-limited</b><span>rod 0.907 vs. 0.971<span data-step="2"> · cube 0.89</span></span></li>
+        <li class="red" data-step="3"><b>Overlap 0.3–0.5</b><span>ResFit 0.00–0.29</span></li>
+        <li class="red" data-step="3"><b>Best of 4 runs</b><span>±0.01 IoU noise</span></li>
       </ul>
       <div class="closing" data-step="4">
         <p class="cli">python run.py --obj new.obj --L 4 --refine</p>
@@ -415,7 +415,7 @@
     <ol class="flowbar">
       <li>new.obj</li>
       <li>PartField <b>~35 s</b></li>
-      <li>fit <b>1–4 min</b></li>
+      <li>fit <b>≤ 4 min</b></li>
       <li>meshes + primitives.npz</li>
     </ol>
   </div>

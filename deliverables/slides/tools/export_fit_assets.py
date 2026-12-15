@@ -7,7 +7,7 @@ and then rebuilds assets/meshes/mesh_data.js, which bundles all 15 JSON files fo
 The input meshes (<shape>.json) are left as they are.
 
 Needs numpy, trimesh and fast-simplification (no torch: the SH basis is ported below).
-  python slides/tools/export_fit_assets.py outputs/sh_fitting/best_L4_refine_2026-12-15
+  python deliverables/slides/tools/export_fit_assets.py outputs/sh_fitting/best_L4_refine_2026-12-15
 """
 import json
 import math
@@ -115,7 +115,7 @@ def write_bundle():
     lines = [
         "// mesh_data.js: the 15 files of this folder (*.json) as one classic script, so the deck opens from file:// with no fetch.",
         "// Per course shape: <shape> (input mesh), <shape>_sh_prims (fitted SH primitives), <shape>_recon (union mesh of the fit).",
-        "// Generated from the .json files by slides/tools/export_fit_assets.py; do not edit by hand.",
+        "// Generated from the .json files by deliverables/slides/tools/export_fit_assets.py; do not edit by hand.",
         "window.SLIDE_MESHES = {",
         *[f"  {k}: {dump(json.loads((MESHES / f'{k}.json').read_text()))}," for k in keys],
         "};",
