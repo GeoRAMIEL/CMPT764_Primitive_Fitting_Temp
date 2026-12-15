@@ -168,14 +168,14 @@
     </div>
     <div class="s5-bar">
       <div id="s5-caption" aria-live="polite">
-        <p data-at="0">watertight mesh + dense source SDF on a 128³ grid</p>
+        <p data-at="0">mesh + dense source SDF on a 128³ grid</p>
         <p data-at="1">face features → clustering tree → labels per face</p>
         <p data-at="2">inside voxels next to the outside take the nearest face's label (slice x = 0.07; grey = still unlabelled)</p>
         <p data-at="3">each voxel: label of the nearest seed along paths inside the shape (geodesic Dijkstra), then light smoothing</p>
-        <p data-at="4">sdf_part = max(sdf_shape, sdf_region) (node 29, red inside)</p>
+        <p data-at="4">sdf_part = max(sdf_shape, sdf_region) (node 29, red = cut face)</p>
         <p data-at="5">marching-cubes meshes of the 8-part cut (exploded)</p>
         <div class="s5-key" data-at="4">
-          <span>part surface (SDF = 0)</span><span>whole shape</span><span>cut face (don't care)</span>
+          <span>part surface (SDF = 0)</span><span>whole shape</span><span>cut face</span>
         </div>
       </div>
       <div class="s5-kpi"><span><b>0</b> errors</span> · <span><b>0.005–0.030</b> vox</span> · <span><b>31–42</b> s</span></div>
@@ -216,7 +216,7 @@
     <video class="hero" src="./assets/manim/cutface_dontcare.mp4" preload="auto" muted playsinline aria-label="Animation: labels 1 in part k, 0 outside the shape, minus 1 in another part; ignoring minus 1 lets the primitive overhang the cut instead of leaving a gap"></video>
     <div class="side">
       <figure class="crop">
-        <div class="crop-win"><img src="./assets/mesh-to-part-sdfs-dog.jpg" alt="Real SDF slice of dog node 29 with the cut face marked as don't care"></div>
+        <div class="crop-win"><img src="./assets/mesh-to-part-sdfs-dog.jpg" alt="Real SDF slice of dog node 29 with the cut face marked"></div>
         <figcaption class="cap">dog node 29</figcaption>
       </figure>
       <div class="col">

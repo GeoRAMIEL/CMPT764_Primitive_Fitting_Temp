@@ -164,7 +164,7 @@ window.SLIDE_NOTES = {
         'We start with a watertight dog and sample its signed distance on a 128-cubed grid.',
       ] },
       { step: 1, click: true, cue: 'Surface labels', lines: [
-        '(click) We cluster PartField features into a tree and choose eight regions to label the surface.',
+        '(click) We group the faces by their PartField features into a tree of parts; here the faces are coloured by its eight-part level.',
       ] },
       { step: 2, click: true, cue: 'Seeds', lines: [
         '(click) In this slice, each coloured boundary voxel inherits the nearest face’s label, leaving the grey interior unlabelled.',
